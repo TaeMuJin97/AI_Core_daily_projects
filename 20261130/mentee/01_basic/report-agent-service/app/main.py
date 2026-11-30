@@ -55,8 +55,9 @@ def create_app(runtime_factory=None):
     def health():
         return get_runtime().health()
     # BEGIN D31-B02-02
-    # TODO D31-B02-02: FastAPI app에 RAG Router를 등록하세요.
-    pass  # UNIMPLEMENTED_D31-B02-02
+    # 서버 구성 시점에 Direct RAG 경로(POST /api/v1/rag/ask)를 앱에 등록
+    # (이 시점에는 경로만 등록되며, 실제 Runtime·RAG 실행은 요청 수신 시 발생)
+    app.include_router(rag_router)  # 상단 import 이름이 router라면 app.include_router(router)
     # END D31-B02-02
     app.include_router(agent_router)
     return app

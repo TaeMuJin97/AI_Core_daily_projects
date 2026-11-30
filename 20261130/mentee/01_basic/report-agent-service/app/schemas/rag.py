@@ -9,8 +9,9 @@ RagQuestion = Annotated[str, StringConstraints(
 
 class RagAskRequest(Contract):
     # BEGIN D31-B02-01
-    # TODO D31-B02-01: question에 위에서 선언한 검증 타입을 지정하세요.
-    question: Literal['UNIMPLEMENTED_D31-B02-01']
+    # strict=True, strip_whitespace=True, 5~300자 제약이 걸린 RagQuestion 적용
+    # (Contract의 extra='forbid'와 함께 선언 외 필드 및 공백 질문을 422로 사전 차단)
+    question: RagQuestion
     # END D31-B02-01
     category_code: Category | None = None
 
