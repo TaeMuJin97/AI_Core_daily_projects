@@ -27,7 +27,10 @@ class RagService:
             raise ServiceError('VALIDATION_ERROR')
         # BEGIN D31-B07-01
         # TODO D31-B07-01: 공통 업무 함수에서 Pipeline을 호출하고 반환값을 raw에 저장하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B07-01')
+        # HTTP 계약과 분리된 공통 RAG 업무 메서드(run)에서 RagPipeline을 호출한다.
+        # 오늘 Direct RAG(ask)와 07-B/내일의 rag_search Tool이 이 메서드를 같은 프로세스에서 공유한다.
+        # 반환된 raw dict는 바로 아래에서 RagResult Pydantic 스키마 및 상태·출처 규칙으로 재검증된다.
+        raw = self.pipeline.run(question, query, category_code, k, meter)
         # END D31-B07-01
         try:
             result = RagResult.model_validate(raw)
@@ -58,7 +61,13 @@ class RagService:
         try:
             # BEGIN D31-B07-02
             # TODO D31-B07-02: 현재 요청 질문·Category와 설정된 context_k, 요청 전용 Meter로 run을 실행하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B07-02')
+            # Direct RAG에서는 원 질문(body.question)을 검색 질문(query)으로도 그대로 사용한다.
+            # k 값은 클라이언트가 덮어쓰지 못하도록 서버 설정(self.settings.context_k)을 전달하고,
+            # 요청마다 새로 만든 전용 meter를 넘겨 실행 시간·호출 예산을 격리 측정한다.
+            result = self.run(
+            body.question, body.question, body.category_code,
+            self.settings.context_k, meter,
+        )
             # END D31-B07-02
         except ServiceError as exc:
             logger.warning('rag request=%s error=%s metrics=%s',
