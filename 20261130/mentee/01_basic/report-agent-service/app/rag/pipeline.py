@@ -34,7 +34,10 @@ class RagPipeline:
         before=sorted(candidates.values(),key=lambda d:(d.metadata['distance'],d.metadata['report_id']))[:top_k]
         # BEGIN D31-B05-01
         # TODO D31-B05-01: 현재 질문과 후보 목록으로 Reranker를 호출하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B05-01')
+        # Bi-Encoder(E5)가 찾은 동일 후보 집합(before)을 CUDA Cross-Encoder(BAAI/bge-reranker-v2-m3)로 재정렬한다.
+        # 새 문서를 추가하지 않고 (query, title + overview) 쌍의 관련성 점수 내림차순으로 순서만 바꾼다.
+        # 기존 Metadata는 그대로 보존되며 reranker_score만 추가된다.
+        after = self.reranker.rank(query, before, meter)
         # END D31-B05-01
         if sorted(d.metadata['report_id'] for d in before)!=sorted(d.metadata['report_id'] for d in after):
             raise ServiceError('OUTPUT_CONTRACT_ERROR','rerank_changed_candidates')
@@ -59,7 +62,11 @@ class RagPipeline:
             remaining-=len(serialized)+2
             # BEGIN D31-B05-02
             # TODO D31-B05-02: 길이 검사를 통과한 item과 해당 Document의 Source를 각각 추가하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B05-02')
+            # 문서당 최대 3000자·전체 글자 예산(기본 9000자, JSON 구조 overhead 포함)을 통과한 항목만 추가한다.
+            # 중요: 검색 후보 전체가 아니라 실제 LLM Context에 포함된 Document의 Source만 sources에 모아
+            # 이후 Citation Validation(허위 출처 차단)의 허용 출처 목록으로 사용한다.
+            context.append(item)
+            sources.append(source_of(doc))
             # END D31-B05-02
         return json.dumps(context,ensure_ascii=False),sources
     def run(self, question,query,category_code,k,meter):
