@@ -12,7 +12,9 @@ class Retriever:
         ids=sorted(explicit_ids(query) if exact_ids is None else exact_ids)
         # BEGIN D31-B04-01
         # TODO D31-B04-01: 현재 질문과 Meter를 사용해 E5 인코딩을 호출하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B04-01')
+        # GPU(cuda:0)에서 E5 모델로 질문 문자열에 'query: ' 접두사를 붙여 L2 정규화된 384차원 벡터로 인코딩한다.
+        # (첫 호출 시 Lazy Loading 시간과 인코딩 소요 시간은 요청 전용 meter에 기록된다.)
+        vector = self.embedder.encode(query, meter)
         # END D31-B04-01
         start=perf_counter()
         rows=[]
@@ -20,7 +22,9 @@ class Retriever:
         for rid in ids or [None]:
             # BEGIN D31-B04-02
             # TODO D31-B04-02: Repository 후보 조회 결과를 rows에 추가하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B04-02')
+            # 고정 Parameterized SELECT + SET TRANSACTION READ ONLY로 유효(FRESH) 후보만 pgvector 코사인 거리(<=>) 순으로 조회한다.
+            # rid가 지정되면 해당 report_id로 정확히 제한하고, None이면 전체(또는 category_code 내) 의미 검색을 수행한다.
+            rows.extend(self.repo.candidates(vector, category_code, top_k, rid))
             # END D31-B04-02
         meter.record('pgvector_retrieval',start)
         return [to_document(r) for r in sorted(rows,key=lambda r:(r['distance'],r['report_id']))[:top_k]]
