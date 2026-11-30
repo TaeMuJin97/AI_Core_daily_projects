@@ -83,11 +83,21 @@ class RagPipeline:
 
             # BEGIN D31-B06-01
             # TODO D31-B06-01: RunnableLambda에서 필요한 Prompt 필드 3개를 선택하고 RAG_PROMPT, model을 LCEL로 연결하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B06-01')
+            # prepared dict에는 sources도 들어 있으므로, Prompt에 필요한 3개 필드(question, query, context)만
+            # RunnableLambda로 추출해 ChatPromptTemplate(RAG_PROMPT) -> ChatModel(model) 순으로 LCEL(|) 연결한다.
+            # 주의: 이 줄은 실행 파이프라인을 선언할 뿐이며, 실제 외부 LLM API 요청은 아직 발생하지 않는다.
+            chain = (
+                RunnableLambda(lambda data: {
+                    key: data[key] for key in ('question', 'query', 'context')
+                })
+                | RAG_PROMPT
+                | model
+            )
             # END D31-B06-01
             # BEGIN D31-B06-02
-            # TODO D31-B06-02: 준비된 dict를 Chain에 입력해 실제 실행하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B06-02')
+            # 선언한 LCEL Chain에 prepared를 넣어 invoke()하는 이 시점에 실제 LLM API 호출이 발생한다.
+            # 반환된 AIMessage(message)는 아래에서 usage_metadata 기록, JSON 파싱, 출처 교차검증에 사용된다.
+            message = chain.invoke(prepared)
             # END D31-B06-02
 
             meter.record('rag_generation',start,getattr(message,'usage_metadata',None))
