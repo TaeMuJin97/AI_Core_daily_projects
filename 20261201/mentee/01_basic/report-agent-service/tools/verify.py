@@ -5,16 +5,22 @@ from app.services.validator import citation_ids
 from tools.common import require
 
 def sequential(out):
-    # title 결과와 detail 결과의 호출 ID를 Trace에 연결한다.
+    # [검증 목적] Sequential Calling(제목 검색 -> 첫 번째 보고서 상세 조회)의 데이터 의존성과 실행 순서를 대조한다.
+    # 모델이 임의의 report_id를 추측하거나, 검색 결과가 확정되기 전에 같은 batch에서 상세 조회를 병렬 요청한 경우를 차단한다.
     titles = [x for x in out.tool_results if x.tool == 'search_by_title' and x.data.status == 'found']
     details = [x for x in out.tool_results if x.tool == 'get_report_detail' and x.data.status == 'found']
     require(bool(titles) and bool(details), 'missing_dependency')
-    # TODO D32-B05-01: 선행 검색 첫 ID를 추출하세요.
-    first_id = __todo__("UNIMPLEMENTED_D32-B05-01")
+
+    # 선행 제목 검색(report_id 오름차순 정렬)의 첫 번째 보고서 ID를 기준 타깃으로 확정한다.
+    first_id = titles[0].data.rows[0].report_id
+    # 반복 검색이 발생했더라도 첫 번째 타깃 ID가 중간에 바뀌지 않았는지 일관성을 확인한다.
     require(all(x.data.rows[0].report_id == first_id for x in titles), 'changed_target')
-    # TODO D32-B05-02: 후속 상세 조회의 ID를 대조하세요.
-    require(all(__todo__("UNIMPLEMENTED_D32-B05-02") for x in details), 'wrong_detail_id')
-    positions = {t.tool_call_id:i for i,t in enumerate(out.tool_trace)}
+
+    # 후속 get_report_detail 호출들이 모두 선행 검색에서 확정된 first_id를 조회했는지 검증한다.
+    require(all(x.data.report_id == first_id for x in details), 'wrong_detail_id')
+
+    # tool_trace 위치(인덱스)를 비교해 선행 검색 완료 이후에 후속 상세 조회가 기록되었는지 순서를 확인한다.
+    positions = {t.tool_call_id: i for i, t in enumerate(out.tool_trace)}
     require(positions[titles[0].tool_call_id] < min(positions[d.tool_call_id] for d in details), 'trace_order')
     return first_id
 
