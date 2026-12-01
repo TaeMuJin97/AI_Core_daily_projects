@@ -16,14 +16,14 @@ class LookupInput(Contract):
     report_id: ReportId
 
 class TitleSearchInput(Contract):
-    # TODO D32-B02-01: 제목 검색어의 제한 타입을 지정하세요.
-    keyword: __todo__("UNIMPLEMENTED_D32-B02-01")
+    # 앞뒤 공백 제거 후 1~100자 순수 문자열(strict=True)만 허용해 빈 검색어나 비문자열 입력을 차단한다.
+    keyword: Keyword
     category_code: Category | None = None
     limit: Annotated[StrictInt, Field(ge=1, le=5)] = 5
 
 class DetailInput(Contract):
-    # TODO D32-B02-02: 상세 조회 ID 타입을 지정하세요.
-    report_id: __todo__("UNIMPLEMENTED_D32-B02-02")
+    # 문자열 숫자("63") 자동 변환이나 0/음수/범위 초과 ID를 막기 위해 공통 ReportId 제한 타입을 적용한다.
+    report_id: ReportId
 
 class CountInput(Contract):
     category_code: Category | None = None
