@@ -58,7 +58,12 @@ def make_rag_tool(rag_service, settings, question, category, meter):
             # Agent 요청의 Meter를 그대로 전달한다. ask()가 아닌 run()을 공유한다.
             # BEGIN D31-B07-03
             # TODO D31-B07-03: 공통 RagService의 run을 호출하고 Pydantic 결과를 dict로 변환하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-B07-03')
+            # HTTP API(ask)가 아닌 공통 업무 메서드(run)를 같은 프로세스에서 직접 호출하고,
+            # Agent 요청의 전체 예산 추적이 끊어지지 않도록 현재 meter를 그대로 전달한다.
+            # 반환된 Pydantic RagResult는 Tool 출력 계약 검증(check_tool_output)과 JSON 직렬화를 위해 dict로 변환한다.
+            result = rag_service.run(
+                question, effective_query, effective_category, effective_k, meter
+            ).model_dump()
             # END D31-B07-03
             result = check_tool_output('rag_search', result)
         except ServiceError as exc:

@@ -20,7 +20,7 @@ def validate_rag(response, report_id):
     # 정상 요청의 구조 계약: 실제 요청 ID를 인용하고 완료해야 한다.
     # BEGIN D31-B08-01
     # TODO D31-B08-01: 응답 완료 상태와 실제 요청 보고서 ID 집합을 검사하세요.
-    raise NotImplementedError('UNIMPLEMENTED_D31-B08-01')
+    require(out.status == 'completed' and {s.report_id for s in out.sources} == {report_id}, 'rag_expected_source')
     # END D31-B08-01
     validate_citation_contract(out)
     return out.model_dump()
@@ -32,7 +32,7 @@ def validate_agent(response, required, report_id, expected_status=None):
     found = {trace.tool for trace in out.tool_trace if trace.status == 'found'}
     # BEGIN D31-B08-02
     # TODO D31-B08-02: Agent 완료 상태, 필요한 found Tool 포함 여부, 실행 검증 Flag를 확인하세요.
-    raise NotImplementedError('UNIMPLEMENTED_D31-B08-02')
+    require(out.status == 'completed' and required <= found and out.validation.required_tools_observed, 'agent_expected_tools')
     # END D31-B08-02
     require(out.validation.citations_match_context, 'agent_citation')
     validate_citation_contract(out)
