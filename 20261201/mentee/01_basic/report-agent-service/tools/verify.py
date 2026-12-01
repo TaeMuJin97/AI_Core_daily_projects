@@ -25,11 +25,18 @@ def sequential(out):
     return first_id
 
 def execution_budget(meter, settings):
+    # [검증 목적] 요청 단위로 격리된 Meter의 호출 예약 수치가 서버 설정 상한(Settings) 이내인지 검증한다.
+    # Agent 판단 루프의 모델 호출뿐 아니라 rag_search 내부의 중첩 RAG 생성 LLM 호출까지
+    # 동일 Meter에서 합산 예약(meter.reserve)되므로, 전체 호출 예산 계약을 이 경계에서 통합 확인한다.
     summary = meter.summary()
-    # TODO D32-B06-01: Tool 호출 예약 수와 상한을 비교하세요.
-    require(__todo__("UNIMPLEMENTED_D32-B06-01"), 'tool_budget')
-    # TODO D32-B06-02: Model 호출 예약 수와 상한을 비교하세요.
-    require(__todo__("UNIMPLEMENTED_D32-B06-02"), 'model_budget')
+
+    # Tool 함수 본문 진입 기준 예약 횟수가 설정된 최대 Tool 호출 상한(기본 max_tool_calls=4) 이내인지 검사한다.
+    require(summary['tool_calls'] <= settings.max_tool_calls, 'tool_budget')
+
+    # Agent 판단 + RAG 내부 생성을 합산한 총 Model 호출 예약 횟수가 상한(기본 max_model_calls=14) 이내인지 검사한다.
+    require(summary['model_calls'] <= settings.max_model_calls, 'model_budget')
+
+    # 토큰 사용량(usage_metadata)이 관측된 호출 수가 전체 모델 호출 예약 수를 초과할 수 없음을 확인한다.
     require(summary['usage_observed_calls'] <= summary['model_calls'], 'usage_contract')
     require(summary['latency_ms'] >= 0, 'latency_contract')
     return summary
