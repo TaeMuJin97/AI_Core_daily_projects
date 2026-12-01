@@ -42,12 +42,19 @@ def execution_budget(meter, settings):
     return summary
 
 def verify_answer(raw, required, rid=None):
+    # [검증 목적] HTTP 200 응답 여부와 별개로, 최종 AskResponse가 업무 완료 상태·필수 Tool 실행·
+    # 인용 정합성·SQL 결과(tool_results) 및 순차 호출 계약을 모두 충족하는지 객관적으로 검증한다.
     out = AskResponse.model_validate(raw)
-    # TODO D32-B08-01: HTTP 200과 별도로 업무 완료 상태를 검사하세요.
-    require(__todo__("UNIMPLEMENTED_D32-B08-01"), 'not_completed')
+
+    # HTTP 200이어도 근거 부족(insufficient_evidence)이나 부분 완료(incomplete)일 수 있으므로
+    # 정상 완료 검증에서는 status == 'completed'를 명시적으로 확인한다.
+    require(out.status == 'completed', 'not_completed')
+
+    # 호출 순서나 중복 재시도 횟수를 고정하지 않고, 필수 Tool 집합이 모두 실제 'found' 상태로 실행되었는지와
+    # 서버의 실행 관측 플래그(required_tools_observed)가 True인지 함께 대조한다.
     found = {x.tool for x in out.tool_trace if x.status == 'found'}
-    # TODO D32-B08-02: 필요한 Tool 실행을 검사하세요.
-    require(__todo__("UNIMPLEMENTED_D32-B08-02"), 'required_tools')
+    require(required <= found and out.validation.required_tools_observed, 'required_tools')
+
     require({x.tool for x in out.tool_trace} <= required, 'unexpected_tool')
     ids = [x.source_id for x in out.sources]
     require(citation_ids(ModelAnswer(status=out.status, answer=out.answer, source_ids=ids), set(ids)), 'citation')
@@ -56,13 +63,13 @@ def verify_answer(raw, required, rid=None):
         require({x.report_id for x in out.sources} == {rid}, 'source_id')
     else:
         require(not out.sources, 'sql_sources')
-    calls = {x.tool_call_id:(x.tool,x.status) for x in out.tool_trace}
-    require(len(calls)==len(out.tool_trace), 'duplicate_trace')
+    calls = {x.tool_call_id: (x.tool, x.status) for x in out.tool_trace}
+    require(len(calls) == len(out.tool_trace), 'duplicate_trace')
     require({x.tool_call_id for x in out.tool_results} == {t.tool_call_id for t in out.tool_trace if t.tool != 'rag_search'}, 'sql_trace_coverage')
     require(out.validation.citations_match_context, 'citation_flag')
     require(len({x.tool_call_id for x in out.tool_results}) == len(out.tool_results), 'duplicate_sql_result')
     for item in out.tool_results:
-        require(calls.get(item.tool_call_id)==(item.tool,item.data.status), 'sql_trace')
-    if required == {'search_by_title','get_report_detail'}:
+        require(calls.get(item.tool_call_id) == (item.tool, item.data.status), 'sql_trace')
+    if required == {'search_by_title', 'get_report_detail'}:
         sequential(out)
     return out
