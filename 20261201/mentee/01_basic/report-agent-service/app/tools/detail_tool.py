@@ -12,8 +12,8 @@ def make_report_detail_tool(repo, scope, meter):
     def get_report_detail(report_id: ReportId, tool_call_id: Annotated[str, InjectedToolCallId]) -> str:
         """사용자가 지정하거나 제목 검색 결과로 확인한 보고서 ID의 상세 정보와 본문 preview(최대 3000자)를 조회한다. 요약이 아니다."""
         return execute_sql_tool('get_report_detail', {'report_id': report_id}, tool_call_id,
-                                # TODO D32-B03-02: 상세 조회 ID를 전달하세요.
-                                scope, meter, lambda a, cat: repo.get_report_detail(__todo__("UNIMPLEMENTED_D32-B03-02"), cat))
+                                # 검증된 보고서 ID(a['report_id'])와 범위 확정 카테고리(cat)를 Repository에 전달한다.
+                                scope, meter, lambda a, cat: repo.get_report_detail(a['report_id'], cat))
     get_report_detail.handle_tool_error = True
     get_report_detail.handle_validation_error = 'invalid_input'
     return get_report_detail

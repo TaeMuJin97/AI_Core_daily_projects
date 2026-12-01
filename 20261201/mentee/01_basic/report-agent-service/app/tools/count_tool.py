@@ -14,8 +14,8 @@ def make_category_count_tool(repo, scope, meter):
         """등록 보고서의 Category별 건수를 집계한다. 0건인 유형도 포함한다. API Category 범위를 따른다. Vector 수가 아니다."""
         return execute_sql_tool('count_reports_by_category', {'category_code': category_code},
                                 tool_call_id, scope, meter,
-                                # TODO D32-B03-03: API Category를 집계 함수에 전달하세요.
-                                lambda a, cat: repo.count_reports_by_category(__todo__("UNIMPLEMENTED_D32-B03-03")))
+                                # RequestScope가 API 요청 범위로 확정한 카테고리(cat)를 집계 함수에 전달한다.
+                                lambda a, cat: repo.count_reports_by_category(cat))
     count_reports_by_category.handle_tool_error = True
     count_reports_by_category.handle_validation_error = 'invalid_input'
     return count_reports_by_category
