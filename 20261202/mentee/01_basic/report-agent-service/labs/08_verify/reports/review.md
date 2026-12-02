@@ -1,7 +1,7 @@
 # 실습 08 결과 기록
-- 실행 환경/사용 난이도:
-- 사용자 목적/수행한 작업:
-- 변경 파일/함수 및 이유:
-- 입력과 출력/HTTP 상태/업무 상태:
-- 오류/미검증 범위 및 재검증 방법:
-- 저장된 검증 파일:
+- 실행 환경/사용 난이도: Windows 11 / CUDA venv(`.backendenv`) / 로컬 FastAPI(`http://127.0.0.1:8000`) / `report_agent_lab` / `01_basic` (기본필수)
+- 사용자 목적/수행한 작업: Day 33 전체 구현(CRUD, E5 인덱싱, Same-Origin Frontend 연동) 완료 후 전체 오프라인 `pytest` 회귀 테스트, 기존 7개 Agent 업무(T01~T07)·부재 ID(T08)·Direct RAG Live 회귀 검증, 그리고 실습 01의 `db_before.json`과 실습 08의 `db_after.json` 비교를 통해 실습 marker 범위 외 기존 데이터 보존 여부를 최종 검증함
+- 변경 파일/함수 및 이유: 실습 08에서는 추가 코드 수정 없음. Day 33 전체 허용 변경 파일 — `app/services/report_steps.py`(D33-B01~B03: `common_values`, `next_revision`, `passage_text`), `app/static/app.js`(D33-UI-01~UI-03: `requestJSON`, `collectDraft`, `askEndpoint`), `prompts/requirements.md`, 각 실습별 `review.md`. 보호 파일(`main.py`, `agent.py`, `validator.py`, `tests/` 등)은 `tools.check_changes`로 무결성 유지 확인
+- 입력과 출력/HTTP 상태/업무 상태: 전체 오프라인 `pytest` 통과(`failed=0`, `skipped=0`). Live 회귀 검증에서 기존 보고서 63번 대상 Direct RAG 및 Agent T01~T07(`HTTP 200`, `status=completed`, `sources`/`tool_trace`/`tool_results` 일치), 부재 ID 999999 대상 T08(`HTTP 200`, `status=insufficient_evidence`) 확인. `db_before.json` ↔ `db_after.json` 비교에서 실습 marker 범위 외 테이블의 row count 및 SHA-256 해시 일치 확인
+- 오류/미검증 범위 및 재검증 방법: 자동 검사와 로컬 수동 브라우저 확인은 단일 Worker 교육용 로컬 환경(`127.0.0.1:8000`) 기준이며, 운영 서비스 수준의 사용자 인증·역할 기반 인가(RBAC)·HTTPS/TLS·CSRF 방어·감사 로그·대규모 동시성 제어 및 비용 상한 정책은 미구현·미검증 범위임. 재현은 터미널 A(`python -m app.main`) 실행 후 터미널 B에서 `python -m tools.run_lab 08 --live --allow-paid-llm`으로 수행
+- 저장된 검증 파일: `outputs/lab_08_checks.json`, `outputs/lab_08_live.json`, `outputs/live_08_T01.json` ~ `T08.json`, `outputs/live_08_direct.json`, `outputs/db_before.json`, `outputs/db_after.json`
