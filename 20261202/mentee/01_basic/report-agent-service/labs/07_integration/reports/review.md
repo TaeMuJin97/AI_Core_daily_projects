@@ -1,7 +1,7 @@
 # 실습 07 결과 기록
-- 실행 환경/사용 난이도:
-- 사용자 목적/수행한 작업:
-- 변경 파일/함수 및 이유:
-- 입력과 출력/HTTP 상태/업무 상태:
-- 오류/미검증 범위 및 재검증 방법:
-- 저장된 검증 파일:
+- 실행 환경/사용 난이도: Windows 11 / CUDA venv(`.backendenv`) / 로컬 FastAPI(`http://127.0.0.1:8000`) / `report_agent_lab` / `01_basic` (기본필수)
+- 사용자 목적/수행한 작업: 신규 보고서 등록부터 E5 인덱싱, Direct RAG(v1), Agent 복합 질의(T07), 수정 후 stale 상태 검색 제외, 재인덱싱, Direct RAG(v2), 삭제 및 연관 행 정리까지 전체 End-to-End 생애주기를 자동 Live 검증과 브라우저 수동 확인으로 대조함
+- 변경 파일/함수 및 이유: 코드 변경 없음(실습 01~06에서 완성한 `app/services/report_steps.py`, `app/static/app.js` 그대로 유지). `labs/07_integration/reports/review.md`에 통합 검증 결과 기록
+- 입력과 출력/HTTP 상태/업무 상태: 신규 임시 보고서 기준 등록(`201`, `revision=1`, `pending`) → 인덱싱(`200`, `ready`, `embedding_fresh=true`) → Direct RAG v1(`200`, `completed`, `sources` 일치) → Agent T07(`200`, `completed`, `rag_search` + `lookup_status` 확인) → 수정(`200`, `revision=2`, `pending`) → stale Direct RAG(`200`, `insufficient_evidence`, LLM 호출 생략) → 재인덱싱(`200`, `revision=2`, `ready`) → Direct RAG v2(`200`, `completed`) → 삭제(`200`, `deleted=true`) 및 독립 SQL 대조·범위 외 데이터 보존 확인
+- 오류/미검증 범위 및 재검증 방법: 실습 07은 신규 1건의 생애주기 통합 검증에 집중했으며, 기존 63번 원본 대상 7개 업무(T01~T07) 및 부재 ID(T08)·Direct RAG 전체 회귀 검증과 최종 DB `db_before.json` ↔ `db_after.json` 스냅샷 대조는 실습 08에서 수행 예정
+- 저장된 검증 파일: `outputs/lab_07_checks.json`, `outputs/lab_07_live.json`, `outputs/live_07_*.json`
