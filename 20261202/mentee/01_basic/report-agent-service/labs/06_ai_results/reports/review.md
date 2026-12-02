@@ -1,7 +1,7 @@
 # 실습 06 결과 기록
-- 실행 환경/사용 난이도:
-- 사용자 목적/수행한 작업:
-- 변경 파일/함수 및 이유:
-- 입력과 출력/HTTP 상태/업무 상태:
-- 오류/미검증 범위 및 재검증 방법:
-- 저장된 검증 파일:
+- 실행 환경/사용 난이도: Windows 11 / CUDA venv(`.backendenv`) / 로컬 FastAPI(`http://127.0.0.1:8000`) / `01_basic` (기본필수)
+- 사용자 목적/수행한 작업: Frontend AI 질문 화면에서 실행 모드(`rag` / `agent`)에 따라 실제 백엔드 AI 엔드포인트로 요청을 분기하는 `askEndpoint`를 구현하고, Direct RAG(보고서 63번 핵심 내용)와 AI Agent(유형별 등록 건수 T05)의 응답 구조(`status`, `sources`, `tool_trace`, `tool_results`, `latency_ms`)가 화면에 정확히 시각화되는지 검증함
+- 변경 파일/함수 및 이유: `app/static/app.js` — `askEndpoint`(D33-UI-03: `mode === "rag"`이면 `/api/v1/rag/ask`, `agent`이면 `/api/v1/agent/ask` 반환). 기존 `.text` 응답 처리, strict Validator, DOM 렌더러(`renderSources`, `renderTrace`, `renderToolResults`) 및 보호 파일은 유지함
+- 입력과 출력/HTTP 상태/업무 상태: Direct RAG(`POST /api/v1/rag/ask`, HTTP `200`, `status=completed`)에서 본문 `[RPT-63]`과 `sources`의 `source_id`/`revision` 일치 및 Agent Trace 미호출 확인. AI Agent T05(`POST /api/v1/agent/ask`, HTTP `200`, `status=completed`)에서 SQL 전용 요청의 빈 `sources([])`, `tool_trace`와 `tool_results`의 `tool_call_id` 매칭, `0`/`false` 값 보존 및 `latency_ms` 표시 확인
+- 오류/미검증 범위 및 재검증 방법: 실습 06에서는 기존 데이터(63번·전체 집계) 기준 Direct RAG와 T05 단일 SQL Agent만 Live 검증함. 신규 등록 보고서의 전체 생애주기(등록 → 인덱싱 → RAG v1 → T07 → 수정/stale → 재인덱싱 → RAG v2 → 삭제) 및 기존 7개 업무 전체 회귀 검증은 실습 07~08에서 수행 예정
+- 저장된 검증 파일: `outputs/lab_06_checks.json`, `outputs/lab_06_live.json`, `outputs/live_06_direct.json`, `outputs/live_06_T05.json`

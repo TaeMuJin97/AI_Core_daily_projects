@@ -163,7 +163,7 @@ function checkResponse(data) {
 // Model/GPU/SQL은 Python Backend가 실행한다. Browser는 DB/LLM Key에 접근하지 않는다.
 // Output: 실제 HTTP 2xx + JSON + 표시 계약 검사 완료 데이터. 실패하면 UiError.
 async function requestJSON(url, method="GET", payload) {
-  // TODO D33-UI-01: fetch(url, options), JSON.stringify, HTTP 상태/JSON 오류 확인.
+  // D33-UI-01: fetch(url, options), JSON.stringify, HTTP 상태/JSON 오류 확인.
   // docs/API_CONTRACT.md와 prompts/build.md의 요구사항을 AI Tool에 제공하세요.
   // [네트워크 요청] Same-Origin 상대 경로로 요청하며, 응답 미수신 시 중복 반영 방지를 위해 자동 재시도하지 않는다.
   let response;
@@ -228,8 +228,11 @@ async function requestJSON(url, method="GET", payload) {
 }
 
 function askEndpoint(mode){
-  // TODO D33-UI-03: Direct RAG와 Agent의 실제 API 경로를 반환하세요.
-  throw new UiError("실습 06: askEndpoint()를 구현하세요.");
+  // D33-UI-03: Direct RAG와 Agent의 실제 API 경로를 반환하세요.
+  // [실행 경로 분기] UI에서 선택한 모드에 따라 고정 파이프라인(Direct RAG) 또는
+  // 5-Tool 제어 루프(AI Agent)의 Same-Origin 상대 경로만 반환한다.
+  // 실제 LLM 모델 선택·API 키·Validator 검증은 모두 백엔드(.env 및 FastAPI)가 담당한다.
+  return mode === "rag" ? "/api/v1/rag/ask" : "/api/v1/agent/ask";
 }
 
 function checkDirectResponse(data){
@@ -457,7 +460,7 @@ function openEditor(row=null){
 }
 
 function collectDraft(){
-  // TODO D33-UI-02: 공통 입력과 DETAIL_FIELDS의 유형별 입력을 JSON 객체로 구성하세요.
+  // D33-UI-02: 공통 입력과 DETAIL_FIELDS의 유형별 입력을 JSON 객체로 구성하세요.
   // category_code, title, author, content, overview, details를 반환합니다.
   // [폼 직렬화] 선택된 category_code의 DETAIL_FIELDS 키만 모아 ReportDraft 계약을 구성한다.
   // 수정(PUT) 시 필요한 revision은 호출자(submit 핸들러)에서 별도로 추가한다.
