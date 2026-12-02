@@ -1,8 +1,35 @@
 # 🚀 AI Core Engineer Daily Projects
 
-매일 진행하는 AI / 딥러닝 실습 코드와 개념 주석, 실험 결과를 기록하는 통합 저장소입니다.
+매일 진행하는 AI · 딥러닝 · 백엔드 · RAG · AI Agent 실습 코드와 개념 주석, 실험 결과를 기록하는 통합 아카이브입니다.
 
-## 📂 일자별 학습 목차 및 아카이브
+---
+
+## ⭐ 주요 프로젝트 (별도 레포지토리)
+
+| 구분 | 기간 | 프로젝트명 | 핵심 스택 및 내용 | 레포지토리 |
+| :--- | :--- | :--- | :--- | :--- |
+| **일일 프로젝트 1** | 2026-11-20 (Day 25) | **보고서 처리 Agent** | SRS·ERD(10테이블)·FastAPI 계층형 CRUD·`E5-small` Hybrid Search·LLM 요약 Action Router | [🔗 report-agent-project](https://github.com/TaeMuJin97/report-agent-project) |
+| **일일 프로젝트 2** | 2026-11-27 (Day 30) | **LangChain 기술보고서 Agent** | `Day30_SRS_v1.0` 기반 Read-only RAG + Tool Calling Agent·Structured Output·단계별 검증 | [🔗 langchain-report-assistant](https://github.com/TaeMuJin97/langchain-report-assistant) |
+| **1차 팀 프로젝트** | 2026-12-04 ~ 12-17 | *(진행 예정)* | RAG · AI Agent 기반 서비스 통합 프로젝트 | *(레포 개설 후 링크 추가)* |
+| **2차 팀 프로젝트** | *(예정)* | *(진행 예정)* | 심화 AI 엔지니어링 팀 프로젝트 | *(레포 개설 후 링크 추가)* |
+
+---
+
+## 🗺️ 전체 학습 로드맵 요약
+
+| Part | 기간 | 핵심 주제 | 주요 키워드 |
+| :--- | :--- | :--- | :--- |
+| **Part 1** | Day 01 ~ 08 | Python · 정형 데이터 · 머신러닝 | `Python`, `NumPy/Pandas`, `Scikit-learn`, `XGBoost`, `Pipeline`, `K-Means` |
+| **Part 2** | Day 09 ~ 16 | 딥러닝 · 컴퓨터 비전 · 엣지 배포 | `PyTorch`, `CUDA`, `CNN/RNN/Transformer`, `YOLO`, `ByteTrack`, `OCR/VLM`, `TensorRT` |
+| **Part 3** | Day 17 ~ 28 | 백엔드 · LLM 제어 · RAG · 평가 | `FastAPI`, `PostgreSQL`, `pgvector`, `E5-small`, `Cross-Encoder`, `LCEL`, `Evaluation` |
+| **Part 4** | Day 29 ~ 33 | AI Agent · 5-Tool 제어 · 서비스 통합 | `Tool Calling`, `create_agent`, `RequestScope`, `Execution Ledger`, `CRUD/Indexing`, `Vanilla JS` |
+
+---
+
+## 📂 Part별 일자 학습 아카이브 (클릭하여 펼치기)
+
+<details>
+<summary><b>Part 1. Python · ML (Day 01 ~ 08)</b> — 기초 엔지니어링 · 정형 데이터 분석 · 고전 ML 파이프라인</summary>
 
 - **[Day 01 (2026-10-19)](./20261019/)**: 과정 OT, VS Code·Python·가상환경 구성 및 Git 기초
 - **[Day 02 (2026-10-20)](./20261020/)**: Python 조건문·반복문, 디버깅 기초, 함수와 스코프
@@ -16,6 +43,12 @@
   - [💬 팀원 피드백 및 리뷰 기록](https://github.com/TaeMuJin97/20261027_project) *(보존 레포)*
 - **[Day 08 (2026-10-28)](./20261028/)**: 평가지표(Accuracy~ROC), 교차검증, 특성설계 및 K-Means 군집화
   - [💬 팀원 피드백 및 리뷰 기록](https://github.com/TaeMuJin97/20261028_project) *(보존 레포)*
+
+</details>
+
+<details>
+<summary><b>Part 2. DL & CV (Day 09 ~ 16)</b> — PyTorch 코어 · YOLO/ByteTrack · OCR/VLM · 엣지 배포</summary>
+
 - **[Day 09 (2026-10-29)](./20261029/)**: GPU(CUDA) Tensor, Autograd 역전파, 기본 ANN 학습 루프 구현
   - [💬 팀원 피드백 및 리뷰 기록](https://github.com/TaeMuJin97/20261029_project) *(보존 레포)*
 - **[Day 10 (2026-10-30)](./20261030/)**: Optimizer(SGD, AdamW), Learning Rate Scheduler, 과적합 정규화(Dropout, BatchNorm, Early Stopping)
@@ -32,6 +65,12 @@
   - **주요 학습 내용**: ByteTrack 알고리즘을 활용한 동영상 스트림 `model.track()` 연동, Track ID 유지 궤적 추적, 모델 평가 지표 및 Grad-CAM 시각화 자동화 파이프라인 구축
 - **[Day 16 (2026-11-09)](./20261109/)**: OCR 문서 전처리부터 VLM 질의응답 및 엣지 배포 설계
   - **주요 학습 내용**: OpenCV Grayscale/Otsu 이진화/원근 보정, Tesseract OCR 단어별 Box·신뢰도 추출, 정규표현식을 활용한 JSON 구조화 및 업무 규칙 검증, VLM 멀티모달 대화 템플릿 처리 및 OCR-VLM 근거(Grounding) 대조, TensorRT-Jetson-DeepStream 엣지 배포 아키텍처 설계
+
+</details>
+
+<details>
+<summary><b>Part 3. Backend · LLM · RAG (Day 17 ~ 28)</b> — PostgreSQL/FastAPI · LLM 제어 · pgvector · LangChain RAG/Reranking · Evaluation</summary>
+
 - **[Day 17 (2026-11-10)](./20261110/)**: FastAPI 백엔드 기초 및 RESTful API 라우팅·Pydantic 스키마 설계
   - **주요 학습 내용**: FastAPI 엔드포인트 구성, Path/Query 파라미터 및 Request Body 검증, Pydantic 기반 입출력 데이터 계약(Contract) 및 예외 처리 구현
 - **[Day 18 (2026-11-11)](./20261111/)**: 관계형 데이터베이스(PostgreSQL) 연동 및 SQLAlchemy ORM 파이프라인
@@ -63,14 +102,22 @@
 - **[Day 28 (2026-11-25)](./20261125/)**: RAG Evaluation & Debugging 및 Agent Tool Quality Gate 구축
   - **주요 학습 내용**: System→Retrieval→Rerank/Context→Generation 순차 실패 위치 분류, Gold Dataset 계약 검증(복수 정답·No-answer `[]`·Gold Leakage 차단), `Recall@k`·`Precision@k`·`Hit@k` 및 `RR`·`MRR`·`nDCG` 지표 구현, Claim-level `Faithfulness`·`Relevance`·`Correctness` 구분, LangChain `Runnable` 기반 Evaluation Runner(`safe_target_input`·`invoke_target`), 오프라인 Paired A/B 비교(`baseline` vs `rerank_only`) 및 `--live` 실측 디버깅(`gpt-4o-mini` 호환성 해결·`rewrite` `clarification_required` 과민 판정 교차 검증), Agent Tool 연결 전 1차 Quality Gate(`precheck_passed`) 집계
   - [📄 Day 28 실습 종합 보고서 (DAY28_SUMMARY.md)](./20261125/mentee/DAY28_SUMMARY.md)
-  - **[Day 29 (2026-11-26)](./20261126/)**: AI Agent Fundamentals & Tool Calling (`@tool` · `ToolMessage` · `create_agent`)
+
+</details>
+
+<details open>
+<summary><b>Part 4. AI Agent & 서비스 통합 (Day 29 ~ 33)</b> — Tool Calling · 5-Tool 제어 · CRUD/인덱싱 · Frontend 통합</summary>
+
+- **[Day 29 (2026-11-26)](./20261126/)**: AI Agent Fundamentals & Tool Calling (`@tool` · `ToolMessage` · `create_agent`)
   - **주요 학습 내용**: 기존 `report_agent_lab` DB 읽기 전용 재사용(`reports`·`report_embeddings`·`report_read_view`), AI Agent·RAG·Workflow 실행 구조 비교, `Tool Call`↔`ToolMessage` 순환 흐름과 `@tool`·Pydantic 스키마 설계, CUDA `E5`·`pgvector`·GPU `Cross-Encoder` 기반 RAG Tool 및 보고서 인덱싱 상태 조회 Read-only Tool(`lookup_status`) 구현, `create_agent` 2개 Tool 통합, 오류·권한(`ALLOWED_CATEGORIES`)·호출 제한 정책 및 미검증 `RPT-번호` 인용 시 `502` 차단, FastAPI `/api/agent/ask` 연동 및 오프라인 `pytest` 단위 계약 검증
 - **[Day 30 (2026-11-27)](./20261127/)**: LangChain 기술보고서 Agent 개인 일일 프로젝트 (`SRS` · `RAG` · `Agent`)
   - **주요 학습 내용**: `Day30_SRS_v1.0` 요구사항명세서 기반 기존 `report_agent_lab` 읽기 전용 재사용, CUDA `E5`·`Cross-Encoder`·`pgvector` RAG와 Tool Calling 지원 LLM 기반 `create_agent` 통합, Provider-native Structured Output 및 RAG 역할별 완료 판단 적용, 단계별 `pytest`·`scripts.preflight`(DB/CUDA 점검)·`scripts.verify_live`(`--allow-paid-llm` 유료 호출 동의 분리) 및 Postman Collection(`acceptance_checklist.csv`) 통합 검증
-  - [🔗 LangChain 기술보고서 Agent 프로젝트 레포지토리 (langchain-report-assistant)](https://github.com/TaeMuJin97/langchain-report-assistant) (`20261127` 폴더는 스켈레톤 코드 보관, 전체 구현은 별도 레포)
+  - [🔗 LangChain 기술보고서 Agent 프로젝트 레포지토리 (langchain-report-assistant)](https://github.com/TaeMuJin97/langchain-report-assistant) *(`20261127` 폴더는 스켈레톤 코드 보관, 전체 구현은 별도 레포)*
 - **[Day 31 (2026-11-30)](./20261130/)**: FastAPI & LangChain Integration (`Runtime` · `Direct RAG` · `Agent`)
   - **주요 학습 내용**: 기존 RAG 파이프라인(`E5` 임베딩·`pgvector` 검색·`Cross-Encoder` 리랭킹·조건부 LLM 생성)을 프로세스 공유 싱글톤 `Runtime`으로 통합, 요청별 격리 컨텍스트(`request_id`·`Meter`) 분리, 고정 파이프라인 Direct RAG(`POST /api/v1/rag/ask`, 근거 0건 시 LLM 미호출)와 2-Tool Agent(`POST /api/v1/agent/ask`, `rag_search`·`lookup_status`)의 공통 `RagService`·Read-only `Repository` 재사용 구조 구현, `GET /health` 사전 준비 상태 검사(DB·CUDA·설정) 및 Fixture/Live 분리 검증
 - **[Day 32 (2026-12-01)](./20261201/)**: 5-Tool 제어형 AI Agent · Sequential Calling · 서버 주도 검증 (`5 Tools` · `RequestScope` · `Execution Ledger`)
   - **주요 학습 내용**: Read-only SQL Tool 3종(`search_by_title`·`get_report_detail`·`count_reports_by_category`) 및 Pydantic 엄격 입력 스키마(`tool_inputs.py`) 확장, 단일 Agent 5개 Tool 등록 및 `TaskSpec`·`RequestScope` 기반 서버 측 허용 범위 강제, 병렬 독립 호출(`rag_search`+`lookup_status`)과 순차 의존 호출(`search_by_title`→`get_report_detail`, 선행 첫 ID 고정·`tool_trace` 순서 검증) 구현, LangChain Middleware(`ToolCallLimitMiddleware`·`ModelCallLimitMiddleware`·`@wrap_model_call`) 및 중첩 RAG LLM 호출까지 합산 통제하는 `Meter` 예산 제어, `AIMessage`·`ToolMessage`·`Execution Ledger` 3자 대조 및 `validator.py` 엄격 인용 계약 검증, `gpt-6-luna` Responses API 텍스트 블록 정규화 및 SQL 전용 요청 인용 프롬프트 트러블슈팅, 전체 오프라인 `117 passed` 및 `live_http passed`·DB 불변성 검증 완료
 - **[Day 33 (2026-12-02)](./20261202/)**: Report Management(CRUD · E5 Indexing) & Same-Origin Frontend 통합 (`CRUD` · `Indexing` · `Vanilla JS`)
   - **주요 학습 내용**: 기존 Read-only AI 경로와 쓰기 전용 `ReportService`/`ReportRepository` 분리, `GET /api/v1/reports/schema-check` 사전 DDL·CASCADE·384차원 검증 및 `WriteScope`(`[D33-...]` 접두사) 기반 기존 원본 데이터 보호, `Database.write()` 단일 트랜잭션과 `FOR UPDATE`·`revision` 낙관적 동시성 제어(`409 Conflict` 방어), `content`(원문) vs `overview`(검색용 개요) 분리 및 `multilingual-e5-small` `passage:` prefix 명시적 인덱싱(GPU 연산 중 DB 락 비점유·`FRESH` 6가지 조건·수정 시 `pending`/재인덱싱), User Scenario·IA·Wireframe·API Mapping 설계(`reports/review.md`) 및 AI-assisted 구현 계획(`prompts/requirements.md`), FastAPI Same-Origin 정적 서빙 기반 Vanilla JS 연동(`requestJSON` 3단계 오류 경계·`collectDraft`·`askEndpoint`), 신규 보고서 등록~인덱싱~Direct RAG/T07~수정(stale)~재인덱싱~삭제 E2E 통합 및 전체 회귀 검증(`231 passed`, `live_http_regression passed`, 범위 외 DB 스냅샷 일치) 완료
+
+</details>
