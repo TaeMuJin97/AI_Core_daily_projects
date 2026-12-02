@@ -165,7 +165,66 @@ function checkResponse(data) {
 async function requestJSON(url, method="GET", payload) {
   // TODO D33-UI-01: fetch(url, options), JSON.stringify, HTTP 상태/JSON 오류 확인.
   // docs/API_CONTRACT.md와 prompts/build.md의 요구사항을 AI Tool에 제공하세요.
-  throw new UiError("실습 05: requestJSON()을 구현하세요.");
+  // [네트워크 요청] Same-Origin 상대 경로로 요청하며, 응답 미수신 시 중복 반영 방지를 위해 자동 재시도하지 않는다.
+  let response;
+  try {
+    const options = { method, headers: { Accept: "application/json" } };
+    if (payload !== undefined) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(payload);
+    }
+    response = await fetch(url, options);
+  } catch {
+    throw new UiError("HTTP 응답을 받지 못했습니다. 서버·네트워크를 확인하세요. 저장/삭제는 자동 재시도하지 않습니다.");
+  }
+
+  // [실행 모드 표시] 응답 헤더(X-Day33-Mode)로 메모리 Fixture 서버와 실제 로컬 FastAPI 서버를 구분한다.
+  $("mode").textContent =
+    response.headers.get("X-Day33-Mode") === "fixture"
+      ? "FIXTURE · 실제 DB/GPU/LLM 호출 없음"
+      : "LIVE HTTP · 로컬 FastAPI";
+
+  // [JSON 파싱] 2xx 응답인데 JSON 형식이 깨진 경우만 파싱 오류로 중단하고, 4xx/5xx 비JSON 본문은 아래 HTTP 분기로 넘긴다.
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    if (response.ok) {
+      throw new UiError(
+        error instanceof SyntaxError ? "서버 응답이 올바른 JSON이 아닙니다." : "응답 Body를 읽지 못했습니다."
+      );
+    }
+    data = null;
+  }
+
+  // [HTTP 오류 경계] fetch()는 4xx/5xx만으로 reject되지 않으므로 !response.ok를 직접 검사한다.
+  // 백엔드 표준 에러 코드(ERROR_MESSAGES)와 허용된 reason만 노출해 내부 traceback 유출을 차단한다.
+  if (!response.ok) {
+    const code = data?.error?.code;
+    const known = typeof code === "string" && Object.hasOwn(ERROR_MESSAGES, code);
+    const reason = data?.error?.details?.reason;
+    const safeReasons = [
+      "agent_citation",
+      "rag_citation",
+      "rag_status_rule",
+      "invalid_model_json",
+      "report_schema_mismatch",
+      "report_write_scope",
+      "revision_conflict",
+      "category_immutable",
+      "index_not_fresh",
+      "origin_mismatch",
+      "report_missing",
+      "fixture_question",
+      "report_title",
+    ];
+    throw new UiError(
+      `HTTP ${response.status} · ${known ? code + " · " + ERROR_MESSAGES[code] : "서버 응답 오류입니다."}${
+        safeReasons.includes(reason) ? " (" + reason + ")" : ""
+      }`
+    );
+  }
+  return data;
 }
 
 function askEndpoint(mode){
@@ -400,7 +459,21 @@ function openEditor(row=null){
 function collectDraft(){
   // TODO D33-UI-02: 공통 입력과 DETAIL_FIELDS의 유형별 입력을 JSON 객체로 구성하세요.
   // category_code, title, author, content, overview, details를 반환합니다.
-  throw new UiError("실습 05: collectDraft()를 구현하세요.");
+  // [폼 직렬화] 선택된 category_code의 DETAIL_FIELDS 키만 모아 ReportDraft 계약을 구성한다.
+  // 수정(PUT) 시 필요한 revision은 호출자(submit 핸들러)에서 별도로 추가한다.
+  const category_code = $("draft-category").value;
+  const details = {};
+  for (const [key] of DETAIL_FIELDS[category_code]) {
+    details[key] = $("field-" + key).value.trim();
+  }
+  return {
+    category_code,
+    title: $("title").value.trim(),
+    author: $("author").value.trim(),
+    content: $("content").value.trim(),
+    overview: $("overview").value.trim(),
+    details,
+  };
 }
 
 async function refresh(){await refreshList();reportNotice('idle','보고서 목록을 확인했습니다.');}
