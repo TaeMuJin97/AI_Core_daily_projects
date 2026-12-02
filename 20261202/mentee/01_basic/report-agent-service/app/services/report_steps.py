@@ -3,21 +3,26 @@ import hashlib
 
 
 def common_values(draft):
-    # D33-B01: Pydantic에서 검증된 값을 SQL bind parameter로 변환한다.
-    # TODO D33-B01: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-B01")
+    # [D33-B01] Pydantic(ReportDraft) 계약을 통과해 공백 제거·길이 검증이 끝난 공통 필드를
+    # SQL bind parameter용 딕셔너리로 매핑한다. (SQL 문자열 직접 조립 방지를 위해 값만 분리 전달)
+    return {
+        'title': draft.title,
+        'author': draft.author,
+        'content': draft.content,
+        'overview': draft.overview,
+    }
 
 
 def next_revision(revision):
-    # D33-B02: 문서 내용 변경 시 현재 revision을 하나 증가시킨다.
-    # TODO D33-B02: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-B02")
+    # [D33-B02] 보고서 수정(PUT)이 성공할 때마다 낙관적 동시성 제어(Optimistic Locking) 기준이 되는
+    # revision 번호를 1 증가시킨다. 이전 revision으로 들어온 오래된 수정 요청은 409 Conflict로 거절된다.
+    return revision + 1
 
 
 def passage_text(overview):
-    # D33-B03: 검색 질문(query:)과 저장 문서(passage:)의 E5 prefix를 구분한다.
-    # TODO D33-B03: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-B03")
+    # [D33-B03] multilingual-e5-small 모델의 비대칭 검색 규약에 따라
+    # 검색 질문은 'query: ', DB에 저장할 문서 개요(overview)는 'passage: ' prefix를 붙여 동일 벡터 공간에 매핑한다.
+    return 'passage: ' + overview
 
 
 def page_offset(page, page_size):
