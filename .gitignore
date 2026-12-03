@@ -14,12 +14,6 @@ __pycache__/
 Thumbs.db
 .vscode/
 
-# 강사님 원본 클론 폴더(practice_assignment) 제외
-practice_assignment/
-
-# 개인 프로젝트 레포지토리 제외
-report-agent-project/
-
 # 데이터 및 학습 결과물 폴더/파일 제외 (현업 정석)
 data/
 outputs/
@@ -45,3 +39,7 @@ p02_inputs.txt
 # 개인 프로젝트 레포지토리 제외
 report-agent-project/
 langchain-report-assistant/
+finscope-agent/
+
+# 강사님 원본 클론 폴더(practice_assignment) 제외
+practice_assignment/
