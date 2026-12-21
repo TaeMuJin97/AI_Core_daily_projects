@@ -10,8 +10,8 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **일일 프로젝트 1** | 2026-11-20 (Day 25) | **보고서 처리 Agent** | SRS·ERD(10테이블)·FastAPI 계층형 CRUD·`E5-small` Hybrid Search·LLM 요약 Action Router | [🔗 report-agent-project](https://github.com/TaeMuJin97/report-agent-project) |
 | **일일 프로젝트 2** | 2026-11-27 (Day 30) | **LangChain 기술보고서 Agent** | `Day30_SRS_v1.0` 기반 Read-only RAG + Tool Calling Agent·Structured Output·단계별 검증 | [🔗 langchain-report-assistant](https://github.com/TaeMuJin97/langchain-report-assistant) |
-| **1차 팀 프로젝트** | 2026-12-04 ~ 12-17 | *(진행 예정)* | RAG · AI Agent 기반 서비스 통합 프로젝트 | *(레포 개설 후 링크 추가)* |
-| **2차 팀 프로젝트** | *(예정)* | *(진행 예정)* | 심화 AI 엔지니어링 팀 프로젝트 | *(레포 개설 후 링크 추가)* |
+| **1차 팀 프로젝트** | 2026-12-04 ~ 12-17 | **FinScope AI (재무제표 분석 Agent)** | 4인 팀 D파트(Agent·BE)·OpenAPI 3.1 계약·Pydantic v2 38종·4-Tool QueryPlan(45s 제한)·LLM-first Router & 서버 검증·회귀 테스트 321 passed | [🔗 finscope-agent](https://github.com/TaeMuJin97/finscope-agent) |
+| **2차 팀 프로젝트** | 2027-01-19 ~ 03-04 | *(진행 예정)* | AI Agent End-to-End 종합 팀 프로젝트 | *(레포 개설 후 링크 추가)* |
 
 ---
 
@@ -23,6 +23,7 @@
 | **Part 2** | Day 09 ~ 16 | 딥러닝 · 컴퓨터 비전 · 엣지 배포 | `PyTorch`, `CUDA`, `CNN/RNN/Transformer`, `YOLO`, `ByteTrack`, `OCR/VLM`, `TensorRT` |
 | **Part 3** | Day 17 ~ 28 | 백엔드 · LLM 제어 · RAG · 평가 | `FastAPI`, `PostgreSQL`, `pgvector`, `E5-small`, `Cross-Encoder`, `LCEL`, `Evaluation` |
 | **Part 4** | Day 29 ~ 33 | AI Agent · 5-Tool 제어 · 서비스 통합 | `Tool Calling`, `create_agent`, `RequestScope`, `Execution Ledger`, `CRUD/Indexing`, `Vanilla JS` |
+| **[2학기] Part 5** | Day 01 ~ 05 | 데이터 엔지니어링 · ETL · AI 인프라 | `Statistics`, `Data Acquisition`, `Data Profiling`, `Quality Gate`, `ETL`, `Infra` |
 
 ---
 
@@ -105,7 +106,7 @@
 
 </details>
 
-<details open>
+<details>
 <summary><b>Part 4. AI Agent & 서비스 통합 (Day 29 ~ 33)</b> — Tool Calling · 5-Tool 제어 · CRUD/인덱싱 · Frontend 통합</summary>
 
 - **[Day 29 (2026-11-26)](./20261126/)**: AI Agent Fundamentals & Tool Calling (`@tool` · `ToolMessage` · `create_agent`)
@@ -119,5 +120,13 @@
   - **주요 학습 내용**: Read-only SQL Tool 3종(`search_by_title`·`get_report_detail`·`count_reports_by_category`) 및 Pydantic 엄격 입력 스키마(`tool_inputs.py`) 확장, 단일 Agent 5개 Tool 등록 및 `TaskSpec`·`RequestScope` 기반 서버 측 허용 범위 강제, 병렬 독립 호출(`rag_search`+`lookup_status`)과 순차 의존 호출(`search_by_title`→`get_report_detail`, 선행 첫 ID 고정·`tool_trace` 순서 검증) 구현, LangChain Middleware(`ToolCallLimitMiddleware`·`ModelCallLimitMiddleware`·`@wrap_model_call`) 및 중첩 RAG LLM 호출까지 합산 통제하는 `Meter` 예산 제어, `AIMessage`·`ToolMessage`·`Execution Ledger` 3자 대조 및 `validator.py` 엄격 인용 계약 검증, `gpt-6-luna` Responses API 텍스트 블록 정규화 및 SQL 전용 요청 인용 프롬프트 트러블슈팅, 전체 오프라인 `117 passed` 및 `live_http passed`·DB 불변성 검증 완료
 - **[Day 33 (2026-12-02)](./20261202/)**: Report Management(CRUD · E5 Indexing) & Same-Origin Frontend 통합 (`CRUD` · `Indexing` · `Vanilla JS`)
   - **주요 학습 내용**: 기존 Read-only AI 경로와 쓰기 전용 `ReportService`/`ReportRepository` 분리, `GET /api/v1/reports/schema-check` 사전 DDL·CASCADE·384차원 검증 및 `WriteScope`(`[D33-...]` 접두사) 기반 기존 원본 데이터 보호, `Database.write()` 단일 트랜잭션과 `FOR UPDATE`·`revision` 낙관적 동시성 제어(`409 Conflict` 방어), `content`(원문) vs `overview`(검색용 개요) 분리 및 `multilingual-e5-small` `passage:` prefix 명시적 인덱싱(GPU 연산 중 DB 락 비점유·`FRESH` 6가지 조건·수정 시 `pending`/재인덱싱), User Scenario·IA·Wireframe·API Mapping 설계(`reports/review.md`) 및 AI-assisted 구현 계획(`prompts/requirements.md`), FastAPI Same-Origin 정적 서빙 기반 Vanilla JS 연동(`requestJSON` 3단계 오류 경계·`collectDraft`·`askEndpoint`), 신규 보고서 등록~인덱싱~Direct RAG/T07~수정(stale)~재인덱싱~삭제 E2E 통합 및 전체 회귀 검증(`231 passed`, `live_http_regression passed`, 범위 외 DB 스냅샷 일치) 완료
+
+<details open>
+<summary><b>[2학기] Part 5. 데이터 엔지니어링 & AI 인프라 (Day 01 ~ 05)</b> — 통계·데이터 수집 · 정형/비정형 전처리 · ETL · Agent 배포</summary>
+
+- **[Day 01 (2026-12-18)](./20261218/)**: 통계 분석 및 실제 데이터 수집 (`Statistics` · `Open API` · `Web Scraping` · `Manifest`)
+  - **주요 학습 내용**: 검색 API 응답 시간 기술통계(`mean`/`median`/`stdev`, 변수 통제·정밀도 보존), 원천 데이터 탐색(`Iris`·`GeoJSON`·`PNG`·`Dry Bean` 13,611행), 공개 API 수집(USGS GeoJSON·Open-Meteo, `HTTP 200` 외 상태/스키마/건수 검증·`open("xb")` 원천 보존), `BeautifulSoup` 정적 HTML 스크래핑 및 `robots.txt`/이용조건 검토, `Config → Collector → Raw Storage → Validation → Manifest` 수집 파이프라인(`live`/`snapshot`/`offline`/`reuse`) 구현 및 검증
+- **[Day 02 (2026-12-21)](./20261221/)**: 정형 데이터 전처리 및 품질 검증 (`Data Profiling` · `Quality Gate` · `Feature Engineering` · `Pipeline`)
+  - **주요 학습 내용**: Data Profiling(`shape`·`info`·`describe`·분포 탐색) 및 `Schema` vs `dtype` 분리 검증(`to_numeric(errors="coerce")`·`np.isfinite`), 데이터 품질 6대 지표 및 결측(MCAR/MAR/MNAR·Quarantine 격리)·중복(`subset` 지정·`Dry Bean` 136행 후보 보존), IQR/Z-score 이상치 후보 탐색과 도메인 오류 구분, `concat` vs `merge`(`validate="many_to_one"`, `indicator=True`)·`json_normalize` 평탄화·`groupby` 집계, 행 단위 파생 변수(`petal_area_proxy`·`petal_ratio`) 및 Data Leakage 방지(`Split → Train fit → transform`), Quality Gate(`Pass`/`Review required`/`Failed`) 및 정형 처리 파이프라인 통합 구현
 
 </details>
