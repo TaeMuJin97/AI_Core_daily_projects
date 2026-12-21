@@ -121,6 +121,8 @@
 - **[Day 33 (2026-12-02)](./20261202/)**: Report Management(CRUD · E5 Indexing) & Same-Origin Frontend 통합 (`CRUD` · `Indexing` · `Vanilla JS`)
   - **주요 학습 내용**: 기존 Read-only AI 경로와 쓰기 전용 `ReportService`/`ReportRepository` 분리, `GET /api/v1/reports/schema-check` 사전 DDL·CASCADE·384차원 검증 및 `WriteScope`(`[D33-...]` 접두사) 기반 기존 원본 데이터 보호, `Database.write()` 단일 트랜잭션과 `FOR UPDATE`·`revision` 낙관적 동시성 제어(`409 Conflict` 방어), `content`(원문) vs `overview`(검색용 개요) 분리 및 `multilingual-e5-small` `passage:` prefix 명시적 인덱싱(GPU 연산 중 DB 락 비점유·`FRESH` 6가지 조건·수정 시 `pending`/재인덱싱), User Scenario·IA·Wireframe·API Mapping 설계(`reports/review.md`) 및 AI-assisted 구현 계획(`prompts/requirements.md`), FastAPI Same-Origin 정적 서빙 기반 Vanilla JS 연동(`requestJSON` 3단계 오류 경계·`collectDraft`·`askEndpoint`), 신규 보고서 등록~인덱싱~Direct RAG/T07~수정(stale)~재인덱싱~삭제 E2E 통합 및 전체 회귀 검증(`231 passed`, `live_http_regression passed`, 범위 외 DB 스냅샷 일치) 완료
 
+</details>
+
 <details open>
 <summary><b>[2학기] Part 5. 데이터 엔지니어링 & AI 인프라 (Day 01 ~ 05)</b> — 통계·데이터 수집 · 정형/비정형 전처리 · ETL · Agent 배포</summary>
 
