@@ -42,7 +42,8 @@ def assess(ctx, clean, rejected, candidates, processed):
     # 수행 · 정수 valid_rows에 담아 다음 줄의 VAL-001에 전달하세요. 다른 규칙의 마스크와 섞지 마세요.
     # 확인 · 기본 Iris에서는 유효 행 수와 가공 행 수 n이 모두 150입니다.
     # BEGIN 20261221-B-07-02
-    raise NotImplementedError("20261221-B-07-02 · 이 줄을 구현 코드로 교체하세요.")
+    # 수치 유효성 마스크에서 참인 행 수를 파이썬 정수로 집계해 VAL-001 규칙에 전달한다.
+    valid_rows = int(valid_value.sum())
     # END 20261221-B-07-02
     rule("VAL-001", "valid_numeric_rows", n, valid_rows, bool(n and valid_value.all()))
     rule("VAL-002", "valid_label_rows", n, int(valid_label.sum()), bool(n and valid_label.all()))
@@ -51,7 +52,8 @@ def assess(ctx, clean, rejected, candidates, processed):
     # 수행 · 중복이 없을 때만 참이 되는 불리언 하나를 unique에 담으세요.
     # 확인 · 두 행의 측정값이 같더라도 ID가 서로 다르면 이 검사는 통과할 수 있습니다.
     # BEGIN 20261221-B-07-03
-    raise NotImplementedError("20261221-B-07-03 · 이 줄을 구현 코드로 교체하세요.")
+    # 가공 결과의 행 식별자 sample_id가 중복 없이 유일한지 단일 불리언으로 검사한다.
+    unique = bool(processed["sample_id"].is_unique)
     # END 20261221-B-07-03
     rule("UNI-001", "sample_id_unique", True, unique, unique and n > 0)
     rule(

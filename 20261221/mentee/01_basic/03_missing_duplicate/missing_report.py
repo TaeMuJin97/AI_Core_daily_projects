@@ -22,7 +22,8 @@ def missing_report(df):
     # 수행 · 열 이름을 인덱스로 유지하는 Series를 count에 담으세요. 전체 합계로 줄이지 마세요.
     # 확인 · 4행 중 한 칸이 빈 열은 뒤의 계산에서 1건, 25%가 되어야 합니다.
     # BEGIN 20261221-B-03-01
-    raise NotImplementedError("20261221-B-03-01 · 이 줄을 구현 코드로 교체하세요.")
+    # 열별 결측 비율 계산에 쓸 수 있도록 열 이름을 인덱스로 유지한 결측 개수 Series를 구한다.
+    count = df.isna().sum()
     # END 20261221-B-03-01
     rate = count / len(df) * 100
     return pd.DataFrame(

@@ -25,7 +25,8 @@ def draw_profile(df, column, folder, label=None):
     # 수행 · 위쪽 축 ax1에 12개 구간의 빈도를 표시하세요. 아래쪽 상자 그림은 유지하세요.
     # 확인 · distribution.png에서 두 그래프의 가로축과 값의 범위를 비교하세요.
     # BEGIN 20261221-B-01-04
-    raise NotImplementedError("20261221-B-01-04 · 이 줄을 구현 코드로 교체하세요.")
+    # 유한 수치 시리즈 s를 12구간 히스토그램으로 그려 아래 상자 그림과 분포를 비교한다.
+    ax1.hist(s, bins=12, edgecolor="black", linewidth=0.5)
     # END 20261221-B-01-04
     ax1.set(title=f"Distribution - {column}", ylabel="Count")
     ax1.grid(axis="y", alpha=0.25)

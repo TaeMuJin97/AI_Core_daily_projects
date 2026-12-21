@@ -7,5 +7,8 @@ def mark_duplicates(frame):
     # 수행 · 각 묶음에서 첫 행만 남긴다고 가정할 때 나머지 행 수를 정수 extra로 계산하고 mask, extra 순서로 반환합니다. 원본을 삭제하거나 정렬하지 마세요.
     # 확인 · True인 행은 136개, extra는 68개입니다. 세 행이 같은 경우라면 후보 3개와 초과 2개가 됩니다.
     # BEGIN 20261221-B-03-03
-    raise NotImplementedError("20261221-B-03-03 · 안내에 따라 이 줄을 교체하세요.")
+    # 식별자 없는 원본 17열 전체를 비교해 첫 행 포함 후보 마스크와 묶음당 초과 행 수를 계산한다.
+    mask = frame.duplicated(keep=False)
+    extra = int(frame.duplicated(keep="first").sum())
+    return mask, extra
     # END 20261221-B-03-03

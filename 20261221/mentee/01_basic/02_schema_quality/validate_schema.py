@@ -18,7 +18,9 @@ def validate(raw, schema):
     # 수행 · 하나라도 다르거나 데이터가 비어 있으면 ValueError로 중단하세요. 정상이면 다음 줄로 진행하세요.
     # 확인 · 열 이름만 있고 행이 없는 표와 열 순서만 바뀐 표도 거부해야 합니다.
     # BEGIN 20261221-B-02-01
-    raise NotImplementedError("20261221-B-02-01 · 이 줄을 구현 코드로 교체하세요.")
+    # 열 이름·개수·순서가 스키마 필수 목록과 다르거나 행이 비어 있으면 즉시 ValueError로 중단한다.
+    if list(raw.columns) != list(schema["required"]) or raw.empty:
+        raise ValueError("입력 표의 열 구성·순서 또는 빈 데이터 여부를 확인하세요.")
     # END 20261221-B-02-01
     x, complete, valid_value, _ = row_checks(raw, schema)
 
@@ -26,7 +28,13 @@ def validate(raw, schema):
     # 수행 · 결과를 행별 불리언 Series인 label_ok에 담으세요. 제한이 없으면 원래 인덱스에 맞춰 모두 True로 두세요.
     # 확인 · 기본 Iris는 0·1·2만 허용합니다. 라벨 9는 거짓이어야 합니다.
     # BEGIN 20261221-B-02-02
-    raise NotImplementedError("20261221-B-02-02 · 이 줄을 구현 코드로 교체하세요.")
+    # 허용 라벨 목록이 있으면 해당 열의 포함 여부를 검사하고, 없으면 원래 인덱스 기준으로 모두 True로 둔다.
+    allowed = schema.get("allowed_target")
+    label_ok = (
+        x[schema["label"]].isin(allowed)
+        if allowed is not None
+        else pd.Series(True, index=x.index)
+    )
     # END 20261221-B-02-02
     valid = complete & valid_value & label_ok
     rules = {

@@ -28,7 +28,14 @@ def merge_labels(clean, schema):
     # 수행 · 오른쪽 키가 중복되면 거부하는 다대일 검사를 켜고, 일치 여부를 담은 _merge 열까지 포함해 merged에 저장하세요.
     # 확인 · 기본 Iris는 150행 그대로입니다. 없는 키는 누락되지 않고 left_only로 남아야 합니다.
     # BEGIN 20261221-B-05-01
-    raise NotImplementedError("20261221-B-05-01 · 이 줄을 구현 코드로 교체하세요.")
+    # 원천 행을 보존하는 왼쪽 결합에 다대일 키 중복 검사와 매칭 여부(_merge) 표시를 적용한다.
+    merged = clean.merge(
+        lookup,
+        on=label,
+        how="left",
+        validate="many_to_one",
+        indicator=True,
+    )
     # END 20261221-B-05-01
     unmatched = int(merged["_merge"].ne("both").sum())
     if len(merged) != len(clean) or unmatched:

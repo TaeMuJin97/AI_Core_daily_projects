@@ -66,7 +66,8 @@ def run(project=None, compare_previous=False, *, destination=None):
         # 수행 · 정제본 clean, 격리본 rejected, 동일값 후보 candidates 순서로 세 결과를 받으세요.
         # 확인 · 기본 결과는 150행, 0행, 2행입니다. 후보 2행은 이미 정제본에 포함돼 있습니다.
         # BEGIN 20261221-B-08-01
-        raise NotImplementedError("20261221-B-08-01 · 이 줄을 구현 코드로 교체하세요.")
+        # 4교시 정제 함수를 재사용해 정제본·격리본·중복 후보 표를 실행 폴더에 기록하고 반환받는다.
+        clean, rejected, candidates = clean_project(ctx, out)
         # END 20261221-B-08-01
         if clean.empty:
             raise ValueError("정제 후 빈 데이터: 내보내기 중단")
@@ -76,7 +77,8 @@ def run(project=None, compare_previous=False, *, destination=None):
         # 수행 · 반환되는 결합 표를 merged에, 결합 건수와 상태를 담은 사전을 merge_report에 받으세요.
         # 확인 · 다음 두 저장 줄에서 각각 merged.csv와 merge_report.json으로 기록되는지 확인하세요.
         # BEGIN 20261221-B-08-02
-        raise NotImplementedError("20261221-B-08-02 · 이 줄을 구현 코드로 교체하세요.")
+        # 5교시 라벨 결합 함수를 호출해 결합 표와 결합 요약 보고서를 다음 단계로 전달한다.
+        merged, merge_report = merge_labels(clean, ctx.schema)
         # END 20261221-B-08-02
         save_csv(merged, out / "merged.csv")
         write_json(out / "merge_report.json", merge_report)

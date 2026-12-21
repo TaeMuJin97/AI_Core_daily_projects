@@ -12,7 +12,9 @@ def decide(checks, review_required):
     # 수행 · 하나라도 있으면 즉시 "failed"를 반환하세요. 없을 때만 아래 검토 조건으로 진행하세요.
     # 확인 · review_required가 참이고 실패 항목도 있을 때 최종 결과는 반드시 failed입니다.
     # BEGIN 20261221-B-07-01
-    raise NotImplementedError("20261221-B-07-01 · 이 줄을 구현 코드로 교체하세요.")
+    # 필수 품질 규칙 실패가 하나라도 있으면 검토 여부와 무관하게 최우선으로 failed를 반환한다.
+    if any(c["status"] == "failed" for c in checks):
+        return "failed"
     # END 20261221-B-07-01
     if review_required or any(c["status"] in {"review_required", "not_checked"} for c in checks):
         return "review_required"

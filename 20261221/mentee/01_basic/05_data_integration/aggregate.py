@@ -27,7 +27,13 @@ def aggregate(df, schema, out):
     # 수행 · 그룹 열을 일반 열로 유지하고 count, mean, minimum, maximum 순서로 구성한 표를 summary에 담으세요.
     # 확인 · 기본 class_summary.csv는 species를 포함한 5열과 품종 3행입니다. 각 품종은 50건입니다.
     # BEGIN 20261221-B-05-02
-    raise NotImplementedError("20261221-B-05-02 · 이 줄을 구현 코드로 교체하세요.")
+    # 그룹 열을 일반 열로 유지하며 지정 필드의 건수·평균·최솟값·최댓값을 정해진 열 순서로 집계한다.
+    summary = df.groupby(group, as_index=False).agg(
+        count=(field, "count"),
+        mean=(field, "mean"),
+        minimum=(field, "min"),
+        maximum=(field, "max"),
+    )
     # END 20261221-B-05-02
     # 이 표는 그래프와 보고서가 함께 사용하므로 열 누락을 저장 전에 찾습니다.
     if list(summary.columns) != [group, "count", "mean", "minimum", "maximum"]:

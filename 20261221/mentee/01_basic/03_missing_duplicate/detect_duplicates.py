@@ -12,6 +12,7 @@ def duplicates(df, columns):
     # 수행 · 같은 값이 있는 묶음의 첫 행까지 모두 True인 행별 mask를 만드세요. 실제 행 선택은 다음 줄에서 합니다.
     # 확인 · Iris에서 ID 102와 143이 모두 남아야 합니다. 원본 표를 수정하지 마세요.
     # BEGIN 20261221-B-03-02
-    raise NotImplementedError("20261221-B-03-02 · 이 줄을 구현 코드로 교체하세요.")
+    # sample_id를 제외한 원천 열 기준으로 동일값 묶음의 첫 행까지 모두 중복 후보로 표시한다.
+    mask = df.duplicated(subset=columns, keep=False)
     # END 20261221-B-03-02
     return df.loc[mask].copy()

@@ -31,21 +31,24 @@ def profile(df):
     # 수행 · 행 수를 rows, 열 수를 columns에 담아 아래 반환 사전에 연결하세요.
     # 확인 · Iris에서는 150행과 5열입니다. 이 수치를 코드에 직접 넣지 마세요.
     # BEGIN 20261221-B-01-01
-    raise NotImplementedError("20261221-B-01-01 · 이 줄을 구현 코드로 교체하세요.")
+    # 데이터프레임의 shape에서 행 수와 열 수를 순서대로 분리해 요약 정보에 연결한다.
+    rows, columns = df.shape
     # END 20261221-B-01-01
 
     # TODO 20261221-B-01-02 · df의 모든 셀에서 결측 여부를 판별해 전체 개수를 구하세요. [필수]
     # 수행 · 합계를 파이썬 정수 missing에 담으세요. 한 행에 두 칸이 비면 2건입니다.
     # 확인 · 기본 Iris는 0건입니다. 열별 결과를 따로 만드는 작업은 3교시입니다.
     # BEGIN 20261221-B-01-02
-    raise NotImplementedError("20261221-B-01-02 · 이 줄을 구현 코드로 교체하세요.")
+    # 전체 셀의 결측 여부를 합산하고 JSON 저장에 안전하도록 파이썬 정수로 변환한다.
+    missing = int(df.isna().sum().sum())
     # END 20261221-B-01-02
 
     # TODO 20261221-B-01-03 · df의 모든 열이 같은 행을 묶고 각 묶음의 첫 행도 포함해 세세요. [필수]
     # 수행 · 같은 값이 두 번 이상 나온 묶음에 속한 전체 행 수를 정수 candidates에 담으세요.
     # 확인 · Iris의 후보는 2행입니다. 아래 duplicate_excess의 초과분은 1행입니다.
     # BEGIN 20261221-B-01-03
-    raise NotImplementedError("20261221-B-01-03 · 이 줄을 구현 코드로 교체하세요.")
+    # 모든 열이 같은 행 묶음의 첫 행까지 포함해 중복 후보 전체 행 수를 정수로 센다.
+    candidates = int(df.duplicated(keep=False).sum())
     # END 20261221-B-01-03
     stats = df.describe(include="all").T
     if list(stats.index) != list(df.columns):
