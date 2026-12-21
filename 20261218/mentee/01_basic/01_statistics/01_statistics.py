@@ -19,7 +19,11 @@ def center(values):
     # 3. 결과 세 개를 위 순서의 튜플로 반환하세요. 함수 안에서 출력하거나 반올림하지 마세요.
     # 확인 · 입력이 [2, 4, 6]이면 세 값은 차례로 4, 4, 2입니다.
     # BEGIN 20261218-B-01-01
-    raise NotImplementedError("20261218-B-01-01 · 평균·중앙값·표본 표준편차 계산하기")
+    # - mean(): 모든 관측값의 합을 n으로 나눈 산술평균 (극단적인 이상치에 민감)
+    # - median(): 정렬 시 정중앙 위치의 값 (이상치에 강건함)
+    # - stdev(): 분모에 (n - 1)을 사용하는 표본 표준편차 (R의 sd(), SPSS, pandas ddof=1과 기준 통일)
+    # - JSON 저장 시 재계산 정밀도를 보존하기 위해 여기서는 반올림하지 않고 원값을 튜플로 반환한다.
+    return (mean(values), median(values), stdev(values))
     # END 20261218-B-01-01
 
 
@@ -31,7 +35,11 @@ def delay(values, limit):
     # 3. 건수와 백분율을 순서대로 묶어 반환하세요. 문자열이나 % 기호를 넣지 마세요.
     # 확인 · [100, 210, 210, 220]에 기준 210을 적용하면 1건, 25%입니다.
     # BEGIN 20261218-B-01-02
-    raise NotImplementedError("20261218-B-01-02 · 기준을 넘긴 건수와 백분율 구하기")
+    # 경계 조건 주의: '초과'이므로 limit와 동일한 값(v == limit)은 제외하고 엄격하게 큰 값(v > limit)만 집계한다.
+    slow_count = sum(1 for v in values if v > limit)
+    # 분모는 전체 입력 건수 len(values)이며, 수치 연산·JSON 직렬화를 위해 % 기호 없는 순수 실수(float)로 계산한다.
+    slow_pct = (slow_count / len(values)) * 100
+    return (slow_count, slow_pct)
     # END 20261218-B-01-02
 
 
@@ -59,7 +67,16 @@ def scenarios(values, limit, replacement, other_limit):
     # 4. changed_limit에는 원래 values와 새 기준 other_limit을 사용합니다. 앞 단계에서 바꾼 목록을 재사용하면 두 조건이 섞입니다.
     # 확인 · 수업 예시의 changed_limit에는 900 ms가 다시 포함되고 210 ms는 초과 건수에서 빠집니다.
     # BEGIN 20261218-B-01-03
-    raise NotImplementedError("20261218-B-01-03 · 측정값과 기준을 독립적으로 변경하기")
+    # 원본 values 리스트를 직접 수정(in-place mutation)하면 후속 시나리오(changed_limit)가 오염되므로
+    # 슬라이싱으로 새 리스트를 만들어 마지막 원소(900 ms)만 replacement(230 ms)로 교체한다.
+    adjusted_values = list(values[:-1]) + [replacement]
+
+    # 한 번에 하나의 변수만 바꿔야(통제 변수 유지) 어떤 요인이 지표를 변화시켰는지 원인을 분리해 해석할 수 있다.
+    return {
+        "baseline": summarize(values, limit),
+        "changed_value": summarize(adjusted_values, limit),
+        "changed_limit": summarize(values, other_limit),
+    }
     # END 20261218-B-01-03
 
 
