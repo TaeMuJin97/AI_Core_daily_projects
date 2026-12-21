@@ -32,5 +32,6 @@ def collect_api(name, run_dir, mode):
     # 3. 공통 수집기가 주는 소스 한 건의 기록 사전을 반환하세요. 위의 reuse 분기는 그대로 두세요.
     # 확인 · reuse에서는 이 코드에 도달하지 않습니다. 5교시 모의 검사에서 요청과 해석이 모두 실행되고 기록 한 건이 반환되는지 확인하세요.
     # BEGIN 20261218-B-05-01
-    raise NotImplementedError("20261218-B-05-01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기")
+    # 선택된 API 모듈의 fetch·parse 함수를 공통 수집기에 전달하고 파생 CSV 미리보기를 함께 생성한다.
+    return execute_api(name, run_dir, mode, module.fetch, module.parse, preview=True)
     # END 20261218-B-05-01

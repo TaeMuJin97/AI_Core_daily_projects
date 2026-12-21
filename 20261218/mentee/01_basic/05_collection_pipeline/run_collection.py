@@ -29,7 +29,9 @@ def run(mode="reuse", html="provided", dataset_id=None, html_id=None):
     # 3. 각 반환 사전을 records의 한 항목으로 추가하세요. 실패하거나 요청하지 않은 경우도 남깁니다. 이후 웹과 파일은 제공 코드가 추가합니다.
     # 확인 · 최종 목록은 날씨·지진·웹·파일 순서로 네 건입니다. offline에서 앞 두 건은 not_run이고 건수는 None입니다.
     # BEGIN 20261218-B-05-02
-    raise NotImplementedError("20261218-B-05-02 · 날씨와 지진의 처리 기록을 차례로 누적하기")
+    # 날씨와 지진 API를 순서대로 수집해 실패·미실행 기록까지 모두 결과 목록에 누적한다.
+    for source_name in ("weather", "usgs"):
+        records.append(collect_api(source_name, folder, mode))
     # END 20261218-B-05-02
     records.append(collect_web(folder, html, html_id))
     records.append(collect_file(folder, dataset_id))
@@ -39,7 +41,8 @@ def run(mode="reuse", html="provided", dataset_id=None, html_id=None):
     # 3. 목록 자체를 한 번만 저장합니다. 별도 사전으로 감싸거나 문자열로 미리 바꾸지 말고 아래 요약 생성으로 이어가세요.
     # 확인 · 저장한 JSON의 최상위 값은 길이 4의 목록이어야 합니다. verify_outputs.py로 원천 경로와 해시 일치 여부를 확인하세요.
     # BEGIN 20261218-B-05-03
-    raise NotImplementedError("20261218-B-05-03 · 수집 기록을 실행별 Manifest로 저장하기")
+    # 4개 소스의 처리 기록 목록을 실행 폴더의 collection_manifest.json으로 저장해 추적 근거를 남긴다.
+    write_json(folder / "collection_manifest.json", records)
     # END 20261218-B-05-03
     # 결과보고서 작성 근거: 한 행당 소스 1개, 실제 상태와 파일 위치.
     write_csv(

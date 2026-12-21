@@ -23,7 +23,14 @@ def fetch(url, params, headers):
     # 3. 본문을 JSON으로 바꾸기 전의 응답 객체를 그대로 반환하세요. 상태·원천 저장과 본문 해석은 공통 코드가 이어서 수행합니다.
     # 확인 · 3교시 검사에서 조회 조건, 헤더, 제한 시간과 반환 객체를 대조합니다. 모의 요청 한 건으로 설정을 확인하세요.
     # BEGIN 20261218-B-03-03
-    raise NotImplementedError("20261218-B-03-03 · 서울 날씨 예보 요청 보내기")
+    # 전달받은 조건·헤더·공통 시간 제한으로 리디렉션 없이 GET 요청을 보내 원본 응답을 반환한다.
+    return requests.get(
+        url,
+        params=params,
+        headers=headers,
+        timeout=TIMEOUT,
+        allow_redirects=False,
+    )
     # END 20261218-B-03-03
 
 
@@ -34,7 +41,11 @@ def parse(data):
     # 3. 아래 제공 코드가 길이와 단위를 검사하고 행을 만듭니다. 이 구간에서는 세 변수를 만든 뒤 다음 줄로 진행하세요.
     # 확인 · 세 길이가 같아야 합니다. 기온 단위는 °C, 강수량은 mm, 시간대는 Asia/Seoul입니다. 0 mm도 유효한 값입니다.
     # BEGIN 20261218-B-03-04
-    raise NotImplementedError("20261218-B-03-04 · 같은 시각의 기온과 강수량 배열 준비하기")
+    # 시간별 예보의 필수 하위 사전에서 같은 시각 기준의 시각·기온·강수량 배열을 순서대로 꺼낸다.
+    hourly = data["hourly"]
+    times = hourly["time"]
+    temp = hourly["temperature_2m"]
+    rain = hourly["precipitation"]
     # END 20261218-B-03-04
     if not all(isinstance(a, list) for a in (times, temp, rain)) or not (
         len(times) == len(temp) == len(rain)

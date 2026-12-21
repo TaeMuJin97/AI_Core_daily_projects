@@ -79,7 +79,8 @@ def extract(content, base_url):
     # 3. 아래 제공 코드가 텍스트로 바꾸므로 여기서 문자열로 바꾸거나 반환하지 마세요.
     # 확인 · 제공 HTML의 첫 제목은 Welcome to nginx!입니다. h1이 없는 문서에서는 제목 값이 없더라도 링크 처리를 계속해야 합니다.
     # BEGIN 20261218-B-04-01
-    raise NotImplementedError("20261218-B-04-01 · 본문에서 첫 번째 제목 요소 찾기")
+    # 문서에서 처음 등장하는 본문 h1 요소를 CSS 선택자로 찾아 없으면 None을 유지한다.
+    heading = soup.select_one("h1")
     # END 20261218-B-04-01
     # TODO 20261218-B-04-02 · 주소가 있는 링크를 문서 순서대로 추출하기 [필수]
     # 1. soup에서 href 속성이 있는 a 요소만 찾으세요. 문서 순서대로 앞에서 최대 다섯 개를 처리합니다.
@@ -87,7 +88,11 @@ def extract(content, base_url):
     # 3. 사전들을 links 목록에 담으세요. 항목이 없으면 빈 목록을 유지하고 상대 주소는 이 단계에서 바꾸지 않습니다.
     # 확인 · 제공 문서는 링크 2개입니다. 주소 없는 a는 제외하고, 6개가 모두 유효하면 처음 5개만 남겨야 합니다.
     # BEGIN 20261218-B-04-02
-    raise NotImplementedError("20261218-B-04-02 · 주소가 있는 링크를 문서 순서대로 추출하기")
+    # href 속성이 있는 링크만 문서 순서대로 최대 5개 추출하고 표시 문구 공백을 정리한다.
+    links = [
+        {"text": " ".join(tag.get_text(" ", strip=True).split()), "href": tag["href"]}
+        for tag in soup.select("a[href]")[:5]
+    ]
     # END 20261218-B-04-02
     result = {"heading": heading.get_text(" ", strip=True) if heading else None, "links": links}
 

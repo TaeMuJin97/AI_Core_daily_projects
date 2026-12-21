@@ -23,7 +23,14 @@ def fetch(url, params, headers):
     # 3. 상태 코드와 원본 바이트를 읽을 수 있도록 응답 객체를 반환하세요. 여기서 JSON 파싱이나 재요청을 하지 마세요.
     # 확인 · 3교시 모의 검사에서 요청 인자가 유지되고 응답 객체가 전달돼야 합니다. 204일 때는 공통 코드가 본문 없이 0건을 처리합니다.
     # BEGIN 20261218-B-03-01
-    raise NotImplementedError("20261218-B-03-01 · 지진 관측 요청 보내기")
+    # 조회 조건·헤더·공통 시간 제한을 유지하고 리디렉션을 차단한 채 원본 응답 객체를 반환한다.
+    return requests.get(
+        url,
+        params=params,
+        headers=headers,
+        timeout=TIMEOUT,
+        allow_redirects=False,
+    )
     # END 20261218-B-03-01
 
 
@@ -34,7 +41,8 @@ def parse(data):
     # 3. 여기서 반환하거나 첫 번째 사건만 선택하지 마세요. 빈 목록도 그대로 전달하고 필수 키 누락을 빈 목록으로 바꾸지 마세요.
     # 확인 · features가 빈 목록이면 0건, 필수 키가 없으면 해석 실패입니다. 좌표는 경도·위도·깊이 순으로 검사합니다.
     # BEGIN 20261218-B-03-02
-    raise NotImplementedError("20261218-B-03-02 · 지진 이벤트 목록을 다음 반복문에 연결하기")
+    # 필수 features 키 누락을 숨기지 않고 목록을 후속 검증·반복문에 그대로 전달한다.
+    features = data["features"]
     # END 20261218-B-03-02
     if not isinstance(features, list):
         raise ValueError("features must be a list")
