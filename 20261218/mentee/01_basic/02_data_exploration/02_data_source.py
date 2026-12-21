@@ -8,22 +8,29 @@ _ROOT = _Path(__file__).resolve().parents[1]
 if str(_ROOT) in sys.path:
     sys.path.remove(str(_ROOT))
 sys.path.insert(0, str(_ROOT))
-from pathlib import Path
 import json
+from pathlib import Path
+
 import pandas as pd
-from PIL import Image
+from common.support import EXPLORE_OUTPUT as OUTPUT
 from common.support import (
     ROOT,
-    EXPLORE_OUTPUT as OUTPUT,
     copy_sample,
+    run_folder,
     sample,
     sample_catalog,
-    run_folder,
-    write_json,
     write_csv,
+    write_json,
 )
+from PIL import Image
 
-COLS = ["sepal_length_cm", "sepal_width_cm", "petal_length_cm", "petal_width_cm", "target"]
+COLS = [
+    "sepal_length_cm",
+    "sepal_width_cm",
+    "petal_length_cm",
+    "petal_width_cm",
+    "target",
+]
 
 
 def read_iris(path):
@@ -34,7 +41,10 @@ def read_iris(path):
     # 3. 완성한 표를 df에 담아 DataFrame으로 반환하세요. 출력만 하면 호출부에서 행 수를 셀 수 없습니다.
     # 확인 · 제공 파일에서 크기는 150행·5열이고 첫 행의 첫 값은 5.1입니다. 149행이면 첫 측정값이 빠졌습니다.
     # BEGIN 20261218-B-02-01
-    raise NotImplementedError("20261218-B-02-01 · Iris 측정값을 표로 읽기")
+    # skiprows=1로 첫 줄(150, 4, 품종명 메타데이터)을 건너뛰고,
+    # header=None과 names=COLS를 함께 지정해 첫 측정값(5.1, ...)이 헤더로 소실되지 않게 150행 전체를 보존한다.
+    df = pd.read_csv(path, skiprows=1, header=None, names=COLS)
+    return df
     # END 20261218-B-02-01
 
 
@@ -46,7 +56,10 @@ def read_geo(path):
     # 확인 · 제공 파일에서 목록 길이는 58, 첫 지점의 유형은 Point입니다. coordinates의 두 값은 순서대로 경도와 위도입니다. 정수 인덱스 0에서 오류가 나면 반환 자료형을 확인하세요.
     # 도시 58건 중 첫 지점은 서울입니다. geometry와 properties를 유지하고 입력 파일은 수정하지 마세요.
     # BEGIN 20261218-B-02-02
-    raise NotImplementedError("20261218-B-02-02 · GeoJSON에서 지리 객체 목록 반환하기")
+    # GeoJSON 최상위는 FeatureCollection(dict)이며, 실제 지리 객체 배열은 "features" 키 아래에 있다.
+    # 원본 파일은 읽기 전용으로 유지하고, 각 Feature의 geometry·properties 구조를 변형 없이 리스트로 반환한다.
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return data["features"]
     # END 20261218-B-02-02
 
 
@@ -59,14 +72,26 @@ def inspect_image(path):
         # 3. width, height, channels는 정수, center_rgb는 빨강·초록·파랑 순서의 정수 목록으로 담은 사전을 반환하세요.
         # 확인 · 제공 PNG의 크기는 451×300, 채널은 3개입니다. 좌표 (225, 150)의 색상값은 [190, 150, 124]입니다.
         # BEGIN 20261218-B-02-03
-        raise NotImplementedError("20261218-B-02-03 · 이미지 크기와 중앙 픽셀 기록하기")
+        # PIL Image.size는 (width, height) 순서이며, getpixel((x, y))도 (가로, 세로) 순서로 접근한다.
+        # (NumPy 배열의 [y, x, channel] 인덱싱 순서와 다르므로 주의)
+        width, height = rgb.size
+        channels = len(rgb.getbands())
+        cx, cy = width // 2, height // 2
+        center_rgb = [int(c) for c in rgb.getpixel((cx, cy))]
+        return {
+            "width": int(width),
+            "height": int(height),
+            "channels": int(channels),
+            "center_rgb": center_rgb,
+        }
         # END 20261218-B-02-03
 
 
 def main():
     import argparse
-    from common.own_data import load_own, inspect_registered
+
     from common.dry_bean import inspect_dry_bean
+    from common.own_data import inspect_registered, load_own
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
@@ -100,7 +125,9 @@ def main():
     df = read_iris(iris)
     features = read_geo(geo)
     if not isinstance(features, list):
-        raise TypeError("20261218-B-02-02 · 최상위 사전에서 features 목록만 반환하세요.")
+        raise TypeError(
+            "20261218-B-02-02 · 최상위 사전에서 features 목록만 반환하세요."
+        )
     image = inspect_image(cat)
     result = {
         "iris": {
