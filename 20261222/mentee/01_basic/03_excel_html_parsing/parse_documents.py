@@ -26,7 +26,8 @@ def excel_records(s):
         #    헤더 검사가 처리하게 하세요.
         # [확인] 공통 자료는 제목이 5개이고 excel_records.jsonl의 첫 데이터는
         #    excel_row가 2입니다.
-        raise NotImplementedError("20261222-B-03-01: TODO 완성 후 다시 실행")
+        # 반복자에서 첫 행을 헤더로 꺼내고 비어 있으면 None을 담아 뒤의 헤더 검증에 넘깁니다.
+        headers = next(rows, None)
         # END TODO 20261222-B-03-01
         expected=s['headers']
         if headers is None or list(headers)!=expected or not expected or len(set(expected))!=len(expected):raise ValueError('Excel Header 불일치. 설정/원천 확인')
@@ -52,14 +53,16 @@ def parse_html(path):
     #    담으세요.
     # [확인] html_documents.jsonl의 text에 Welcome to nginx!가 남고
     #    CSS 속성은 섞이지 않았는지 확인하세요.
-    raise NotImplementedError("20261222-B-03-02: TODO 완성 후 다시 실행")
+    # 본문 텍스트 조각의 양끝 공백을 정리하고 줄바꿈으로 연결해 문단 경계를 보존합니다.
+    text = body.get_text('\n', strip=True)
     # END TODO 20261222-B-03-02
     # TODO 20261222-B-03-03 · 제목이 없는 HTML 처리하기 [필수]
     # [입력] soup는 문서 전체입니다. 본문 요소 밖에 제목이 있거나 제목이 아예 없을 수 있습니다.
     # [할 일] 제목 요소가 존재하면 공백을 정리한 제목 문자열을 title에 담으세요. 존재하지 않으면 빈
     #    문자열로 두세요.
     # [확인] 제목이 없는 테스트 문서에서 title은 빈 문자열이고 본문은 유지되어야 합니다.
-    raise NotImplementedError("20261222-B-03-03: TODO 완성 후 다시 실행")
+    # title 요소가 있으면 공백을 정리한 제목을 쓰고 없으면 빈 문자열을 넣어 예외를 방지합니다.
+    title = soup.title.get_text(strip=True) if soup.title else ''
     # END TODO 20261222-B-03-03
     digest=sha256(path)
     return {'document_id':digest,'source_file':Path(path).name,'source_sha256':digest,'page_number':None,'content_type':'html_body','parser':'BeautifulSoup/html.parser','text':text,'status':'review_required','title':title,'links':[a.get('href') for a in body.select('a[href]')]}
