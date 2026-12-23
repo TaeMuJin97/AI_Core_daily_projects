@@ -43,7 +43,8 @@ def prepare(c):
     # 판단 기준 · 빈 파일이나 누락을 DB 적재 전에 검출합니다. CSV Header는 이미 제외됐습니다.
     # 확인 · Iris 150행과 Dry Bean 13,611행을 각각 확인합니다.
     # BEGIN 20261223-B-03-01
-    raise NotImplementedError("20261223-B-03-01 · 실제 CSV 레코드 수 확인")
+    # 빈 CSV나 누락 행을 DB 적재 전에 차단하기 위해 양수 및 매니페스트 행 수 일치 여부를 검사한다.
+    require(len(raw) > 0 and len(raw) == sm['processed_rows'], 'CSV 레코드 수 불일치')
     # END 20261223-B-03-01
     if c.get('structured_mode','iris')=='mapped':
         rows['structured_records']=map_structured(raw,sm,c)
@@ -56,7 +57,8 @@ def prepare(c):
             # 판단 기준 · CSV는 문자열을 돌려주므로 실수로 바꿔야 양수 조건과 파생식 검산이 가능합니다.
             # 확인 · Iris 측정값 4개와 파생값 2개가 들어갑니다.
             # BEGIN 20261223-B-03-02
-            raise NotImplementedError("20261223-B-03-02 · 수치형 Feature 변환")
+            # CSV 문자열 값을 실수로 변환해 이후 유한성·양수 검사 및 파생식 검산에 사용한다.
+            x = {k: float(r[k]) for k in FEATURES}
             # END 20261223-B-03-02
             require(0<i<=2147483647 and y in SPECIES and r['species']==SPECIES[y], 'Iris 식별자/라벨 오류')
             require(all(math.isfinite(v) and v>0 for v in x.values()), '유효하지 않은 수치')  # 제공 코드: 유한한 양수 검사
@@ -68,7 +70,8 @@ def prepare(c):
             # 판단 기준 · 기본 키가 같아도 입력 내용은 달라질 수 있어 별도 payload_sha256으로 값을 비교합니다.
             # 확인 · Iris에서 150행이 쌓이며 각 행에 내용 해시가 있습니다.
             # BEGIN 20261223-B-03-03
-            raise NotImplementedError("20261223-B-03-03 · 적재용 레코드에 내용 해시 추가")
+            # 동일 PK 재적재 시 내용 변조를 탐지할 수 있도록 payload_sha256을 붙여 목록에 추가한다.
+            rows['iris_records'].append(row_with_hash(vals))
             # END 20261223-B-03-03
     doc_lookup={}
     for d in read_jsonl(u/'documents.jsonl'):

@@ -8,5 +8,6 @@ def measurements(v,fields):
     # 판단 기준 · dict의 전체 값에는 식별자와 정답도 있습니다. 명시적인 필드 순서로 꺼내면 원천을 대조하고 중복 비교 키로도 쓸 수 있습니다.
     # 확인 · 튜플 길이는 16이고 첫 값은 Area, 마지막은 ShapeFactor4입니다.
     # BEGIN 20261223-B-03-06
-    raise NotImplementedError("20261223-B-03-06 · 측정값 16개 순서 고정")
+    # 식별자와 품종을 제외하고 지정된 필드 순서대로 측정값만 추출해 대조·중복 키로 쓸 튜플을 반환한다.
+    return tuple(v[f] for f in fields)
     # END 20261223-B-03-06
