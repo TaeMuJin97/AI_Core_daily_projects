@@ -17,7 +17,8 @@ def plan_incremental(rows):
         # 판단 기준 · 차집합은 아직 처리하지 않은 키만 남깁니다. seen은 아래 단계에서 갱신합니다.
         # 확인 · 동일 입력을 다시 주면 신규 후보는 0개입니다.
         # BEGIN 20261223-B-06-01
-        raise NotImplementedError("20261223-B-06-01 · 아직 보지 않은 신규 Key 집합")
+        # 중복 키를 제거한 이번 입력 집합에서 이미 처리한 seen을 차집합으로 빼 아직 적재하지 않은 신규 키만 추출한다.
+        new = set(ids) - seen
         # END 20261223-B-06-01
         result.append({'run':name,'attempted':len(ids),'insert_candidate':len(new),'skip_candidate':len(ids)-len(new),'total_after':len(seen|new),'evidence':'input_key_plan'})
         seen.update(new)
@@ -46,7 +47,8 @@ def assert_replay(rel,vec=None):
     # 판단 기준 · 이미 적재한 같은 입력에 새 행이 생기면 키 생성이나 충돌 처리가 달라졌다는 신호입니다.
     # 확인 · 한 테이블만 어긋나도 재실행 검사가 실패해야 합니다.
     # BEGIN 20261223-B-06-02
-    raise NotImplementedError("20261223-B-06-02 · 동일 입력에서 모든 신규 수가 0인지 검사")
+    # 동일 입력 재실행 시 멱등성이 보장되도록 모든 관계형 테이블에서 신규 삽입 0건과 시도=생략 일치를 검증한다.
+    require(bool(rel['stats']) and all(s['inserted'] == 0 and s['attempted'] == s['skipped'] for s in rel['stats'].values()), '관계형 재실행 신규 건수 오류')
     # END 20261223-B-06-02
     if vec is not None:
         s=vec['stats'];require(s['inserted']==0 and s['attempted']==s['skipped'] and vec['encoded']==0,'동일 계약 벡터 재실행 오류')

@@ -8,5 +8,6 @@ def header(fields):
     # 판단 기준 · 학습 코드가 정답을 target으로 찾습니다. sample_id와 원래 Class를 제외해 정답이 입력에 노출되지 않게 합니다.
     # 확인 · 총 17열이며 마지막 한 열만 정답입니다.
     # BEGIN 20261223-B-08-03
-    raise NotImplementedError("20261223-B-08-03 · 학습용 사본의 머리글 작성")
+    # 원본 fields 목록을 변경하지 않고 16개 측정값 순서 뒤에 정답 열 이름 target을 붙인 새 17열 머리글을 반환한다.
+    return [*fields, 'target']
     # END 20261223-B-08-03

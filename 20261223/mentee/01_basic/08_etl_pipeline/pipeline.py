@@ -85,7 +85,8 @@ def run_pipeline(config,out,report,offline=False):
         # 판단 기준 · 3교시의 검증된 적재 함수를 재사용하면 실행 이력과 건수 증빙을 같은 규격으로 수집합니다.
         # 확인 · rel에 실행 ID와 테이블별 적재 통계가 있습니다.
         # BEGIN 20261223-B-08-01
-        raise NotImplementedError("20261223-B-08-01 · 앞서 완성한 관계형 Loader 호출")
+        # 3교시 관계형 적재 모듈을 그대로 호출해 동일한 트랜잭션 검증 및 실행 이력 통계를 수집한다.
+        rel = loader.load_relational(conn, rows, config['level'])
         # END 20261223-B-08-01
         report['relational']=rel;report['db_status']='loaded_review_only';write_json(out/'relational_report.json',rel);plot_loading(out/'figures/load_counts.png',rel['stats'])
         # DB에 저장된 관계형 단계는 이 시점에 commit 완료. 이후 모델 실패 시 성공한 관계형 단계를 숨기지 않는다.
@@ -98,7 +99,8 @@ def run_pipeline(config,out,report,offline=False):
         # 판단 기준 · 같은 모델 계약을 5교시와 공유해야 정확한 기존 키를 찾고 검색 결과를 재검증할 수 있습니다.
         # 확인 · 저장 대상은 문서 청크이며 콩 측정값은 포함하지 않습니다.
         # BEGIN 20261223-B-08-02
-        raise NotImplementedError("20261223-B-08-02 · 실제 모델과 앞 교시 Vector Loader 연결")
+        # 5교시 벡터 적재 모듈에 동일 모델 계약을 전달해 문서 청크 임베딩만 증분 적재하고 증빙 통계를 받는다.
+        embedding = vec.load_embeddings(conn, rows, model, contract, key, config['batch_size'])
         # END 20261223-B-08-02
         report['embedding']=embedding;report['embedding_status']='loaded_review_only';write_json(out/'vector_loading_report.json',embedding)
         hits=vec.search(conn,rows,model,contract,key,config.get('query','How do I configure nginx?'));report['search_count']=len(hits);write_json(out/'search_results.json',hits);plot_search(out/'figures/search_distance.png',hits)
