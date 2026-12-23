@@ -28,7 +28,7 @@ def load_model(batch_size=16):
         "실제 모델 snapshot revision 확인 불가",
     )  # 제공 코드: 캐시의 commit revision 검증
     model = SentenceTransformer(
-        str(snap), device="cuda:0", local_files_only=True, trust_remote_code=False
+        str(snap), device="cpu", local_files_only=True, trust_remote_code=False
     )
     require(
         (
