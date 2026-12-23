@@ -8,5 +8,11 @@ def check_size(sm):
     # 판단 기준 · 원천 17열에 sample_id 한 열만 붙였습니다. 정형 표에는 후보 136행이 모두 남아 있어야 합니다.
     # 확인 · 13,543행으로 미리 줄였다면 수신을 중단합니다.
     # BEGIN 20261223-B-01-03
-    raise NotImplementedError("20261223-B-01-03 · 원본 보존과 전달 열 수 검사")
+    # 원본 13,611행 보존과 sample_id가 추가된 18열 규격이 맞는지 검증해 조기 축소 데이터를 차단한다.
+    require(
+        sm.get('input_rows') == 13611
+        and sm.get('processed_rows') == 13611
+        and sm.get('processed_columns') == 18,
+        'Dry Bean 원본 13,611행 보존 및 18열 규격 불일치',
+    )
     # END 20261223-B-01-03

@@ -8,7 +8,8 @@ def inspect_count(path):
     # 판단 기준 · read_csv가 열 이름을 이미 분리하므로 결과 목록의 길이에서 1을 빼면 안 됩니다.
     # 확인 · Iris 150행, Dry Bean 13,611행입니다.
     # BEGIN 20261223-B-01-01
-    raise NotImplementedError("20261223-B-01-01 · CSV 레코드 개수 반환")
+    # read_csv가 헤더를 분리한 데이터 행 목록을 반환하므로 그 길이를 그대로 정수로 반환한다.
+    return len(read_csv(path))
     # END 20261223-B-01-01
 
 def check_bundle(c):
@@ -50,7 +51,8 @@ def input_files(config):
     # 판단 기준 · JSONL은 한 줄이 한 객체입니다. 빈 줄을 제외하는 read_jsonl로 파싱하면 줄바꿈 형태의 영향을 받지 않습니다.
     # 확인 · 문서 59건과 청크 427개를 구분하세요.
     # BEGIN 20261223-B-01-02
-    raise NotImplementedError("20261223-B-01-02 · JSONL의 Chunk 개수 계산")
+    # 빈 줄을 제외하고 객체 단위로 파싱하는 read_jsonl로 chunks.jsonl의 전체 청크 수를 계산한다.
+    count = len(read_jsonl(u / 'chunks.jsonl'))
     # END 20261223-B-01-02
     return {'structured_rows':inspect_count(s/'processed.csv'),'documents':len(read_jsonl(u/'documents.jsonl')),'chunks':count,'collection_manifest_sha256':sha(config['collection']),'status':'verified_files'}
 
